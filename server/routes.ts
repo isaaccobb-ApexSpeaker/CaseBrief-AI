@@ -3,6 +3,10 @@ import type { Server } from "http";
 import { setupAuth, registerAuthRoutes, isAuthenticated } from "./replit_integrations/auth";
 import { registerObjectStorageRoutes } from "./replit_integrations/object_storage";
 import { storage } from "./storage";
+import { documentProcessor } from "./document-processor";
+import { db } from "./db";
+import { processingJobs } from "@shared/schema";
+import { eq } from "drizzle-orm";
 import {
   insertMatterSchema,
   insertDocumentSchema,
@@ -110,6 +114,64 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     } catch (error) {
       console.error("Error creating document:", error);
       res.status(500).json({ message: "Failed to create document" });
+    }
+  });
+
+  // Process document (trigger AI analysis)
+  app.post("/api/documents/:documentId/process", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { matterId, extractText, generateSummary, extractTimeline, generateEmbeddings } = req.body;
+
+      const jobIds = await documentProcessor.processDocument({
+        documentId: req.params.documentId,
+        matterId,
+        organizationId: userId,
+        extractText,
+        generateSummary,
+        extractTimeline,
+        generateEmbeddings,
+      });
+
+      res.json({ jobIds, message: "Processing started" });
+    } catch (error: any) {
+      console.error("Error processing document:", error);
+      res.status(500).json({ message: error.message || "Failed to process document" });
+    }
+  });
+
+  // Get processing job status
+  app.get("/api/jobs/:jobId", isAuthenticated, async (req: any, res) => {
+    try {
+      const [job] = await db
+        .select()
+        .from(processingJobs)
+        .where(eq(processingJobs.id, req.params.jobId))
+        .limit(1);
+
+      if (!job) {
+        return res.status(404).json({ message: "Job not found" });
+      }
+
+      res.json(job);
+    } catch (error) {
+      console.error("Error fetching job:", error);
+      res.status(500).json({ message: "Failed to fetch job status" });
+    }
+  });
+
+  // Get all jobs for a document
+  app.get("/api/documents/:documentId/jobs", isAuthenticated, async (req: any, res) => {
+    try {
+      const jobs = await db
+        .select()
+        .from(processingJobs)
+        .where(eq(processingJobs.documentId, req.params.documentId));
+
+      res.json(jobs);
+    } catch (error) {
+      console.error("Error fetching jobs:", error);
+      res.status(500).json({ message: "Failed to fetch jobs" });
     }
   });
 

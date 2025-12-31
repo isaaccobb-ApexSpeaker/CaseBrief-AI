@@ -423,7 +423,7 @@ export default function Landing() {
               <h4 className="font-bold text-white mb-4">Company</h4>
               <ul className="space-y-2 text-sm text-muted-foreground">
                 <li><a href="#about" className="hover:text-primary">About Us</a></li>
-                <li><a href="#" className="hover:text-primary">Blog</a></li>
+                <li><a href="/blog" className="hover:text-primary">Blog</a></li>
                 <li><a href="#" className="hover:text-primary">Careers</a></li>
                 <li><a href="#" className="hover:text-primary">Contact</a></li>
               </ul>

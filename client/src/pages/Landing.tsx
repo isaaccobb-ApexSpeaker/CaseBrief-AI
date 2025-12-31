@@ -364,6 +364,37 @@ export default function Landing() {
         </div>
       </section>
 
+      {/* About Us */}
+      <section id="about" className="py-24 bg-gradient-to-b from-background to-card/20 border-t border-white/5">
+        <div className="container mx-auto px-6 max-w-4xl">
+          <div className="text-center mb-12">
+            <h2 className="font-serif text-3xl md:text-4xl font-bold mb-4 text-white">About CaseBrief AI</h2>
+          </div>
+          
+          <div className="space-y-6 text-muted-foreground leading-relaxed text-lg">
+            <p>
+              CaseBrief AI was built for legal professionals who need clarity, accuracy, and speed — without compromising trust.
+            </p>
+            
+            <p>
+              Attorneys and paralegals spend countless hours reviewing case files, transcripts, and exhibits just to understand the facts. CaseBrief AI exists to remove that friction. Our platform transforms complex legal documents into structured, citation-backed insights that support faster preparation and better decision-making.
+            </p>
+            
+            <p>
+              Every summary produced by CaseBrief AI is designed for professional review. We emphasize traceability over guesswork, ensuring that every key point links back to its original source. No black boxes. No unsupported conclusions.
+            </p>
+            
+            <p>
+              CaseBrief AI is purpose-built for litigation-heavy practices and adaptable across practice areas. Whether preparing for a hearing, organizing a new matter, or reviewing discovery, our goal is simple: help legal professionals know their cases faster — and with confidence.
+            </p>
+            
+            <p className="text-white font-medium">
+              We believe technology should enhance legal judgment, not replace it. CaseBrief AI is a tool for professionals who value accuracy, accountability, and time.
+            </p>
+          </div>
+        </div>
+      </section>
+
       {/* Footer */}
       <footer className="py-12 bg-black border-t border-white/10">
         <div className="container mx-auto px-6">
@@ -391,7 +422,7 @@ export default function Landing() {
             <div>
               <h4 className="font-bold text-white mb-4">Company</h4>
               <ul className="space-y-2 text-sm text-muted-foreground">
-                <li><a href="#" className="hover:text-primary">About Us</a></li>
+                <li><a href="#about" className="hover:text-primary">About Us</a></li>
                 <li><a href="#" className="hover:text-primary">Blog</a></li>
                 <li><a href="#" className="hover:text-primary">Careers</a></li>
                 <li><a href="#" className="hover:text-primary">Contact</a></li>

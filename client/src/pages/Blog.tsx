@@ -121,7 +121,8 @@ export default function Blog() {
       </main>
 
       <footer className="py-8 border-t border-white/10">
-        <div className="container mx-auto px-6 text-center text-sm text-muted-foreground">
+        <div className="container mx-auto px-6 text-center text-sm text-muted-foreground space-y-3">
+          <p className="italic">The content on this blog is for informational purposes only and does not constitute legal advice.</p>
           <p>&copy; 2025 CaseBrief AI Inc. All rights reserved.</p>
         </div>
       </footer>

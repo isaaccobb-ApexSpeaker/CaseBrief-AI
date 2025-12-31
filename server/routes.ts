@@ -7,6 +7,7 @@ import { documentProcessor } from "./document-processor";
 import { db } from "./db";
 import { processingJobs } from "@shared/schema";
 import { eq } from "drizzle-orm";
+import connectorRoutes from "./connector-routes";
 import {
   insertMatterSchema,
   insertDocumentSchema,
@@ -24,6 +25,9 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   
   // Wire up object storage routes
   registerObjectStorageRoutes(app);
+  
+  // Wire up connector routes (integrations)
+  app.use("/api/connectors", connectorRoutes);
 
   // ======================
   // MATTER ROUTES

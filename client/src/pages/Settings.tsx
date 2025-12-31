@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { integrations } from "@/lib/enhancedMockData";
+import { IntegrationsPanel } from "@/components/integrations/IntegrationsPanel";
 import { Shield, Database, Users, Plug, Cloud, HardDrive, Check, AlertCircle } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
@@ -56,33 +56,7 @@ export default function Settings() {
 
                 {/* Integrations Tab */}
                 <TabsContent value="integrations" className="space-y-6">
-                    <div className="grid md:grid-cols-2 gap-4">
-                        {integrations.map((int) => (
-                            <Card key={int.id} className="bg-card border-border">
-                                <CardContent className="p-6 flex items-center justify-between">
-                                    <div className="flex items-center gap-4">
-                                        <div className="w-12 h-12 rounded-lg bg-secondary flex items-center justify-center">
-                                            <Plug className="w-6 h-6 text-muted-foreground" />
-                                        </div>
-                                        <div>
-                                            <h4 className="font-bold">{int.name}</h4>
-                                            <p className="text-xs text-muted-foreground">{int.type}</p>
-                                        </div>
-                                    </div>
-                                    <div className="text-right">
-                                        {int.status === 'Connected' ? (
-                                            <Button variant="outline" size="sm" className="border-green-500/30 text-green-500 hover:bg-green-500/10 gap-2">
-                                                <Check className="w-3 h-3" /> Connected
-                                            </Button>
-                                        ) : (
-                                            <Button size="sm" variant="secondary">Connect</Button>
-                                        )}
-                                        {int.lastSync && <p className="text-[10px] text-muted-foreground mt-1">Synced {int.lastSync}</p>}
-                                    </div>
-                                </CardContent>
-                            </Card>
-                        ))}
-                    </div>
+                    <IntegrationsPanel />
                 </TabsContent>
 
                 {/* Team Tab */}

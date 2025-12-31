@@ -47,47 +47,47 @@
 }
 
 :root {
-  /* Dark Mode by Default (Legal Tech vibe) */
-  --background: 222 47% 11%; /* Deep Slate Blue */
+  /* Premium Legal Dark Mode (Dark Navy & Gold) */
+  --background: 224 35% 8%; /* Very Dark Navy */
   --foreground: 210 40% 98%;
 
-  --card: 222 47% 13%; /* Slightly lighter */
+  --card: 224 35% 10%;
   --card-foreground: 210 40% 98%;
 
-  --popover: 222 47% 11%;
+  --popover: 224 35% 8%;
   --popover-foreground: 210 40% 98%;
 
-  --primary: 45 93% 47%; /* Gold/Amber for Justice/Premium */
-  --primary-foreground: 222 47% 11%;
+  --primary: 43 96% 58%; /* Rich Gold */
+  --primary-foreground: 224 35% 8%;
 
-  --secondary: 217 33% 17%;
+  --secondary: 224 25% 16%;
   --secondary-foreground: 210 40% 98%;
 
-  --muted: 217 33% 17%;
-  --muted-foreground: 215 20.2% 65.1%;
+  --muted: 224 25% 16%;
+  --muted-foreground: 215 20% 65%;
 
-  --accent: 217 33% 17%;
-  --accent-foreground: 210 40% 98%;
+  --accent: 43 96% 58%;
+  --accent-foreground: 224 35% 8%;
 
   --destructive: 0 62.8% 30.6%;
   --destructive-foreground: 210 40% 98%;
 
-  --border: 217 33% 20%;
-  --input: 217 33% 17.5%;
-  --ring: 45 93% 47%;
+  --border: 224 25% 20%;
+  --input: 224 25% 16%;
+  --ring: 43 96% 58%;
 
   --radius: 0.5rem;
 
-  --sidebar: 222 47% 10%;
+  --sidebar: 224 35% 8%;
   --sidebar-foreground: 210 40% 98%;
-  --sidebar-primary: 45 93% 47%;
-  --sidebar-primary-foreground: 222 47% 11%;
-  --sidebar-accent: 217 33% 17%;
+  --sidebar-primary: 43 96% 58%;
+  --sidebar-primary-foreground: 224 35% 8%;
+  --sidebar-accent: 224 25% 16%;
   --sidebar-accent-foreground: 210 40% 98%;
-  --sidebar-border: 217 33% 20%;
-  --sidebar-ring: 45 93% 47%;
+  --sidebar-border: 224 25% 20%;
+  --sidebar-ring: 43 96% 58%;
   
-  --chart-1: 45 93% 47%;
+  --chart-1: 43 96% 58%;
   --chart-2: 210 40% 98%;
   --chart-3: 199 89% 48%;
   --chart-4: 280 65% 60%;
@@ -95,43 +95,34 @@
 }
 
 .dark {
-  /* Same as root since we are enforcing dark mode feel mostly, but defining it here properly */
-  --background: 222 47% 11%;
+  /* Enforcing the dark theme */
+  --background: 224 35% 8%; 
   --foreground: 210 40% 98%;
-
-  --card: 222 47% 13%;
+  --card: 224 35% 10%;
   --card-foreground: 210 40% 98%;
-
-  --popover: 222 47% 11%;
+  --popover: 224 35% 8%;
   --popover-foreground: 210 40% 98%;
-
-  --primary: 45 93% 47%;
-  --primary-foreground: 222 47% 11%;
-
-  --secondary: 217 33% 17%;
+  --primary: 43 96% 58%;
+  --primary-foreground: 224 35% 8%;
+  --secondary: 224 25% 16%;
   --secondary-foreground: 210 40% 98%;
-
-  --muted: 217 33% 17%;
-  --muted-foreground: 215 20.2% 65.1%;
-
-  --accent: 217 33% 17%;
-  --accent-foreground: 210 40% 98%;
-
+  --muted: 224 25% 16%;
+  --muted-foreground: 215 20% 65%;
+  --accent: 43 96% 58%;
+  --accent-foreground: 224 35% 8%;
   --destructive: 0 62.8% 30.6%;
   --destructive-foreground: 210 40% 98%;
-
-  --border: 217 33% 20%;
-  --input: 217 33% 17.5%;
-  --ring: 45 93% 47%;
-
-  --sidebar: 222 47% 10%;
+  --border: 224 25% 20%;
+  --input: 224 25% 16%;
+  --ring: 43 96% 58%;
+  --sidebar: 224 35% 8%;
   --sidebar-foreground: 210 40% 98%;
-  --sidebar-primary: 45 93% 47%;
-  --sidebar-primary-foreground: 222 47% 11%;
-  --sidebar-accent: 217 33% 17%;
+  --sidebar-primary: 43 96% 58%;
+  --sidebar-primary-foreground: 224 35% 8%;
+  --sidebar-accent: 224 25% 16%;
   --sidebar-accent-foreground: 210 40% 98%;
-  --sidebar-border: 217 33% 20%;
-  --sidebar-ring: 45 93% 47%;
+  --sidebar-border: 224 25% 20%;
+  --sidebar-ring: 43 96% 58%;
 }
 
 @layer base {
@@ -140,6 +131,9 @@
   }
   body {
     @apply font-sans antialiased bg-background text-foreground;
+  }
+  html {
+    scroll-behavior: smooth;
   }
   h1, h2, h3, h4, h5, h6 {
     @apply font-serif;

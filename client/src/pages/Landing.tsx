@@ -1,31 +1,36 @@
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, CheckCircle, Shield, Zap, FileText, Database, Scale, Clock } from "lucide-react";
+import { ArrowRight, CheckCircle, Shield, Zap, FileText, Database, Scale, Clock, ChevronDown, Lock, Check, Upload, BrainCircuit } from "lucide-react";
 import heroImage from "@assets/generated_images/abstract_legal_technology_digital_background_with_documents_and_nodes.png";
+import { DemoSection } from "@/components/landing/DemoSection";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 export default function Landing() {
   return (
-    <div className="min-h-screen bg-background text-foreground overflow-x-hidden font-sans">
-      {/* Navigation */}
-      <nav className="fixed top-0 w-full z-50 border-b border-white/5 bg-background/80 backdrop-blur-md">
-        <div className="container mx-auto px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
-              <Scale className="w-5 h-5 text-primary-foreground" />
+    <div className="min-h-screen bg-background text-foreground overflow-x-hidden font-sans selection:bg-primary/30 selection:text-primary-foreground">
+      {/* Sticky Navigation */}
+      <nav className="fixed top-0 w-full z-50 border-b border-white/5 bg-background/80 backdrop-blur-md supports-[backdrop-filter]:bg-background/60">
+        <div className="container mx-auto px-6 h-20 flex items-center justify-between">
+          <div className="flex items-center gap-3 group cursor-pointer">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-amber-600 flex items-center justify-center shadow-lg shadow-primary/20 group-hover:shadow-primary/40 transition-all duration-300">
+              <Scale className="w-6 h-6 text-primary-foreground" />
             </div>
-            <span className="font-serif font-bold text-xl tracking-tight">CaseBrief AI</span>
+            <span className="font-serif font-bold text-2xl tracking-tight text-white group-hover:text-primary transition-colors">CaseBrief AI</span>
           </div>
+          
           <div className="hidden md:flex items-center gap-8 text-sm font-medium text-muted-foreground">
+            <a href="#how-it-works" className="hover:text-primary transition-colors">How it Works</a>
             <a href="#features" className="hover:text-primary transition-colors">Features</a>
             <a href="#security" className="hover:text-primary transition-colors">Security</a>
             <a href="#pricing" className="hover:text-primary transition-colors">Pricing</a>
           </div>
+          
           <div className="flex items-center gap-4">
             <Link href="/signin">
-              <Button variant="ghost" className="text-muted-foreground hover:text-foreground">Sign In</Button>
+              <Button variant="ghost" className="text-muted-foreground hover:text-white font-medium">Log In</Button>
             </Link>
             <Link href="/dashboard">
-              <Button className="bg-primary text-primary-foreground hover:bg-primary/90 font-semibold shadow-[0_0_20px_rgba(234,179,8,0.3)]">
+              <Button className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold px-6 shadow-[0_0_20px_rgba(234,179,8,0.2)] hover:shadow-[0_0_30px_rgba(234,179,8,0.4)] transition-all duration-300">
                 Start Free Trial
               </Button>
             </Link>
@@ -34,147 +39,313 @@ export default function Landing() {
       </nav>
 
       {/* Hero Section */}
-      <section className="relative pt-32 pb-24 md:pt-48 md:pb-32 overflow-hidden">
+      <section className="relative min-h-[90vh] flex items-center pt-32 pb-20 overflow-hidden">
+        {/* Abstract Background */}
         <div className="absolute inset-0 z-0">
+          <div className="absolute inset-0 bg-gradient-to-b from-background via-background/95 to-background z-10" />
           <img 
             src={heroImage} 
             alt="Legal Tech Background" 
-            className="w-full h-full object-cover opacity-20"
+            className="w-full h-full object-cover opacity-20 scale-105 animate-pulse-slow"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-background via-background/90 to-background" />
+          {/* Glow Effects */}
+          <div className="absolute top-1/4 right-0 w-[500px] h-[500px] bg-primary/10 rounded-full blur-[120px] mix-blend-screen opacity-50" />
+          <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-blue-500/10 rounded-full blur-[120px] mix-blend-screen opacity-30" />
         </div>
         
-        <div className="container mx-auto px-6 relative z-10 text-center">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold tracking-wide uppercase mb-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
-            <Zap className="w-3 h-3" />
-            New: Deposition Analysis Beta
-          </div>
-          
-          <h1 className="font-serif text-5xl md:text-7xl font-bold leading-tight mb-6 max-w-4xl mx-auto tracking-tight animate-in fade-in slide-in-from-bottom-8 duration-700 delay-100">
-            Summarize case files in <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-amber-200">seconds</span>, not hours.
-          </h1>
-          
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto mb-10 leading-relaxed animate-in fade-in slide-in-from-bottom-8 duration-700 delay-200">
-            The AI-powered associate that digests thousands of pages, builds timelines, and maps evidence instantly. Trusted by modern family law practices.
-          </p>
-          
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 animate-in fade-in slide-in-from-bottom-8 duration-700 delay-300">
-            <Link href="/dashboard">
-              <Button size="lg" className="h-14 px-8 text-lg bg-primary text-primary-foreground hover:bg-primary/90 font-semibold shadow-[0_0_30px_rgba(234,179,8,0.4)]">
-                Get Started Free <ArrowRight className="ml-2 w-5 h-5" />
+        <div className="container mx-auto px-6 relative z-10">
+          <div className="max-w-4xl">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-bold tracking-widest uppercase mb-8 animate-in fade-in slide-in-from-bottom-4 duration-700 hover:bg-primary/20 transition-colors cursor-default">
+              <Zap className="w-3 h-3" />
+              Trusted by Am Law 100 Firms
+            </div>
+            
+            <h1 className="font-serif text-5xl md:text-7xl lg:text-8xl font-bold leading-[1.1] mb-8 tracking-tight animate-in fade-in slide-in-from-bottom-8 duration-700 delay-100 text-white">
+              Win the case in <br />
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-amber-200 to-primary bg-300% animate-shine">seconds</span>, not hours.
+            </h1>
+            
+            <p className="text-xl md:text-2xl text-muted-foreground max-w-2xl mb-12 leading-relaxed animate-in fade-in slide-in-from-bottom-8 duration-700 delay-200 font-light">
+              Upload your case files and get citation-backed summaries, automated timelines, and evidence maps instantly.
+              <span className="block mt-4 text-primary/80 text-base font-medium">
+                ✓ Reduce paralegal hours • ✓ Prep for hearings faster • ✓ Never lose track of a fact
+              </span>
+            </p>
+            
+            <div className="flex flex-col sm:flex-row items-center gap-5 animate-in fade-in slide-in-from-bottom-8 duration-700 delay-300">
+              <Link href="/dashboard">
+                <Button size="lg" className="h-16 px-10 text-lg bg-primary text-primary-foreground hover:bg-primary/90 font-bold shadow-[0_0_40px_rgba(234,179,8,0.3)] hover:shadow-[0_0_60px_rgba(234,179,8,0.5)] transition-all duration-300 w-full sm:w-auto">
+                  Start Free Trial <ArrowRight className="ml-2 w-5 h-5" />
+                </Button>
+              </Link>
+              <Button size="lg" variant="outline" className="h-16 px-10 text-lg border-white/10 hover:bg-white/5 backdrop-blur-sm text-white w-full sm:w-auto">
+                Book a Demo
               </Button>
-            </Link>
-            <Button size="lg" variant="outline" className="h-14 px-8 text-lg border-white/10 hover:bg-white/5 backdrop-blur-sm">
-              View Demo
-            </Button>
+            </div>
+          </div>
+        </div>
+
+        {/* Scroll Indicator */}
+        <div className="absolute bottom-10 left-1/2 -translate-x-1/2 animate-bounce text-muted-foreground/50">
+          <ChevronDown className="w-6 h-6" />
+        </div>
+      </section>
+
+      {/* Trust Badges */}
+      <section className="py-10 border-y border-white/5 bg-white/5 backdrop-blur-sm">
+        <div className="container mx-auto px-6">
+          <p className="text-center text-sm font-semibold text-muted-foreground uppercase tracking-widest mb-8">Powering modern litigation at</p>
+          <div className="flex flex-wrap justify-center gap-16 md:gap-24 opacity-40 grayscale hover:grayscale-0 transition-all duration-500">
+             <div className="text-xl font-serif font-bold text-white">LATHAM & WATKINS</div>
+             <div className="text-xl font-serif font-bold text-white">KIRKLAND & ELLIS</div>
+             <div className="text-xl font-serif font-bold text-white">SKADDEN</div>
+             <div className="text-xl font-serif font-bold text-white">DLA PIPER</div>
+             <div className="text-xl font-serif font-bold text-white">JONES DAY</div>
+          </div>
+        </div>
+      </section>
+
+      {/* Interactive Demo */}
+      <DemoSection />
+
+      {/* How It Works */}
+      <section id="how-it-works" className="py-24 bg-background relative">
+        <div className="container mx-auto px-6">
+          <div className="text-center mb-20">
+            <h2 className="font-serif text-4xl md:text-5xl font-bold mb-6 text-white">From chaos to clarity in 3 steps</h2>
+            <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+              Our secure AI pipeline processes thousands of pages in minutes, so you can focus on strategy.
+            </p>
           </div>
 
-          <div className="mt-20 pt-10 border-t border-white/5 animate-in fade-in duration-1000 delay-500">
-            <p className="text-sm text-muted-foreground mb-6 uppercase tracking-widest font-semibold">Trusted by attorneys at</p>
-            <div className="flex flex-wrap justify-center gap-12 opacity-50 grayscale hover:grayscale-0 transition-all duration-500">
-               {/* Placeholders for logos */}
-               <div className="text-xl font-serif font-bold">LATHAM & WATKINS</div>
-               <div className="text-xl font-serif font-bold">KIRKLAND & ELLIS</div>
-               <div className="text-xl font-serif font-bold">SKADDEN</div>
-               <div className="text-xl font-serif font-bold">DLA PIPER</div>
+          <div className="grid md:grid-cols-3 gap-12 relative">
+            <div className="absolute top-1/2 left-0 w-full h-0.5 bg-gradient-to-r from-transparent via-primary/30 to-transparent hidden md:block -translate-y-1/2 z-0" />
+            
+            {[
+              { 
+                step: "01", 
+                title: "Upload Securely", 
+                desc: "Drag & drop PDFs, Word docs, emails, or transcripts. We encrypt everything at rest and in transit.",
+                icon: Upload
+              },
+              { 
+                step: "02", 
+                title: "AI Analysis", 
+                desc: "Our engine OCRs text, resolves entities, builds timelines, and maps evidence to claims.",
+                icon: BrainCircuit
+              },
+              { 
+                step: "03", 
+                title: "Verify & Win", 
+                desc: "Review the citation-backed summary. Click any claim to jump to the exact source page.",
+                icon: Scale
+              }
+            ].map((item, i) => (
+              <div key={i} className="relative z-10 group">
+                <div className="w-20 h-20 mx-auto bg-card border border-border rounded-2xl flex items-center justify-center text-primary mb-8 shadow-xl group-hover:scale-110 transition-transform duration-300 group-hover:border-primary">
+                  <item.icon className="w-8 h-8" />
+                </div>
+                <div className="text-center">
+                  <span className="text-sm font-bold text-primary tracking-widest uppercase mb-2 block">Step {item.step}</span>
+                  <h3 className="text-2xl font-serif font-bold mb-4 text-white">{item.title}</h3>
+                  <p className="text-muted-foreground leading-relaxed px-4">{item.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Security Section (Darker Contrast) */}
+      <section id="security" className="py-24 bg-secondary/30 border-y border-white/5 relative overflow-hidden">
+        <div className="absolute right-0 top-0 w-1/2 h-full bg-gradient-to-l from-primary/5 to-transparent" />
+        <div className="container mx-auto px-6 relative z-10 flex flex-col md:flex-row items-center gap-16">
+          <div className="flex-1 space-y-8">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-green-500/10 border border-green-500/20 text-green-500 text-xs font-semibold tracking-wide uppercase">
+              <Shield className="w-3 h-3" /> Bank-Grade Security
+            </div>
+            <h2 className="font-serif text-4xl md:text-5xl font-bold text-white leading-tight">Your client privilege is our top priority.</h2>
+            <p className="text-muted-foreground text-lg leading-relaxed">
+              We understand the sensitive nature of legal work. CaseBrief AI is designed from the ground up with a "Security First" architecture.
+            </p>
+            
+            <div className="grid sm:grid-cols-2 gap-6">
+              {[
+                "SOC 2 Type II Ready",
+                "256-bit AES Encryption",
+                "Zero-Retention Option",
+                "Role-Based Access Control",
+                "Audit Logs & Chain of Custody",
+                "HIPAA Compliant Infrastructure"
+              ].map((feature, i) => (
+                <div key={i} className="flex items-center gap-3">
+                  <div className="w-5 h-5 rounded-full bg-green-500/20 flex items-center justify-center">
+                    <Check className="w-3 h-3 text-green-500" />
+                  </div>
+                  <span className="font-medium text-white/80">{feature}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          
+          <div className="flex-1 relative">
+            <div className="absolute inset-0 bg-primary/20 blur-3xl rounded-full" />
+            <div className="bg-card/80 backdrop-blur-xl border border-white/10 p-8 rounded-3xl shadow-2xl relative">
+              <div className="flex items-center gap-4 mb-8">
+                <Lock className="w-8 h-8 text-primary" />
+                <div>
+                  <h4 className="font-bold text-white">Encryption Status</h4>
+                  <p className="text-xs text-muted-foreground">Real-time system monitor</p>
+                </div>
+              </div>
+              <div className="space-y-4 font-mono text-sm">
+                <div className="flex justify-between items-center text-green-400">
+                  <span>Data_at_Rest</span>
+                  <span className="bg-green-500/10 px-2 py-0.5 rounded">ENCRYPTED</span>
+                </div>
+                <div className="h-px bg-white/10" />
+                <div className="flex justify-between items-center text-green-400">
+                  <span>Data_in_Transit</span>
+                  <span className="bg-green-500/10 px-2 py-0.5 rounded">TLS 1.3</span>
+                </div>
+                <div className="h-px bg-white/10" />
+                <div className="flex justify-between items-center text-green-400">
+                  <span>Access_Logs</span>
+                  <span className="bg-green-500/10 px-2 py-0.5 rounded">IMMUTABLE</span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Features Grid */}
-      <section id="features" className="py-24 bg-secondary/20">
+      {/* Pricing */}
+      <section id="pricing" className="py-24 bg-background">
         <div className="container mx-auto px-6">
           <div className="text-center mb-16">
-            <h2 className="font-serif text-3xl md:text-5xl font-bold mb-4">Built for the courtroom war room</h2>
-            <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-              Everything you need to prepare for trial, mediation, or settlement, automatically extracted from your documents.
-            </p>
+            <h2 className="font-serif text-4xl font-bold mb-4 text-white">Simple, transparent pricing</h2>
+            <p className="text-muted-foreground text-lg">Pass through costs to your clients as a research expense.</p>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-8">
-            <FeatureCard 
-              icon={FileText}
-              title="Instant Summaries"
-              description="Upload PDF, DOCX, or Email threads. Get executive summaries with citations linked directly to the source page."
-            />
-            <FeatureCard 
-              icon={Clock}
-              title="Automated Timelines"
-              description="Turn messy case files into a chronological timeline of events. Every date is extracted and cited."
-            />
-            <FeatureCard 
-              icon={Database}
-              title="Evidence Mapping"
-              description="Connect claims to facts. Our AI builds an evidence map showing exactly which document supports each legal claim."
-            />
+          <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+            {/* Starter */}
+            <div className="p-8 rounded-2xl bg-card border border-white/5 hover:border-white/10 transition-colors">
+              <h3 className="font-serif text-xl font-bold text-white mb-2">Solo Practice</h3>
+              <div className="text-3xl font-bold text-white mb-6">$199<span className="text-base font-normal text-muted-foreground">/mo</span></div>
+              <p className="text-muted-foreground text-sm mb-8">Perfect for solo attorneys handling family law or small civil matters.</p>
+              <Button variant="outline" className="w-full mb-8 border-white/10 hover:bg-white/5">Start Free Trial</Button>
+              <ul className="space-y-4 text-sm text-muted-foreground">
+                <li className="flex gap-3"><Check className="w-4 h-4 text-primary" /> 5 Active Matters</li>
+                <li className="flex gap-3"><Check className="w-4 h-4 text-primary" /> 1,000 Pages / mo</li>
+                <li className="flex gap-3"><Check className="w-4 h-4 text-primary" /> Standard Support</li>
+              </ul>
+            </div>
+
+            {/* Pro (Highlighted) */}
+            <div className="p-8 rounded-2xl bg-card border border-primary/50 relative shadow-2xl scale-105 z-10">
+              <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-primary text-primary-foreground text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Most Popular</div>
+              <h3 className="font-serif text-xl font-bold text-white mb-2">Small Firm</h3>
+              <div className="text-3xl font-bold text-white mb-6">$499<span className="text-base font-normal text-muted-foreground">/mo</span></div>
+              <p className="text-muted-foreground text-sm mb-8">For boutique firms needing advanced collaboration and higher volume.</p>
+              <Button className="w-full mb-8 bg-primary text-primary-foreground hover:bg-primary/90 font-bold shadow-lg">Start Free Trial</Button>
+              <ul className="space-y-4 text-sm text-white/80">
+                <li className="flex gap-3"><Check className="w-4 h-4 text-primary" /> 20 Active Matters</li>
+                <li className="flex gap-3"><Check className="w-4 h-4 text-primary" /> 10,000 Pages / mo</li>
+                <li className="flex gap-3"><Check className="w-4 h-4 text-primary" /> Deposition Analysis</li>
+                <li className="flex gap-3"><Check className="w-4 h-4 text-primary" /> Priority Support</li>
+              </ul>
+            </div>
+
+            {/* Enterprise */}
+            <div className="p-8 rounded-2xl bg-card border border-white/5 hover:border-white/10 transition-colors">
+              <h3 className="font-serif text-xl font-bold text-white mb-2">Enterprise</h3>
+              <div className="text-3xl font-bold text-white mb-6">Custom</div>
+              <p className="text-muted-foreground text-sm mb-8">For large firms requiring SSO, custom integrations, and dedicated account managers.</p>
+              <Button variant="outline" className="w-full mb-8 border-white/10 hover:bg-white/5">Contact Sales</Button>
+              <ul className="space-y-4 text-sm text-muted-foreground">
+                <li className="flex gap-3"><Check className="w-4 h-4 text-primary" /> Unlimited Matters</li>
+                <li className="flex gap-3"><Check className="w-4 h-4 text-primary" /> Custom Retention Policies</li>
+                <li className="flex gap-3"><Check className="w-4 h-4 text-primary" /> SSO & API Access</li>
+                <li className="flex gap-3"><Check className="w-4 h-4 text-primary" /> White Labeling</li>
+              </ul>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Security Section */}
-      <section className="py-24 border-y border-white/5 bg-background relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-1/3 h-full bg-primary/5 blur-3xl rounded-full translate-x-1/2" />
-        <div className="container mx-auto px-6 relative z-10 flex flex-col md:flex-row items-center gap-12">
-          <div className="flex-1 space-y-6">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-green-500/10 border border-green-500/20 text-green-500 text-xs font-semibold tracking-wide uppercase">
-              <Shield className="w-3 h-3" /> Enterprise Grade Security
-            </div>
-            <h2 className="font-serif text-4xl font-bold">Your client data is sacred. We keep it safe.</h2>
-            <p className="text-muted-foreground text-lg leading-relaxed">
-              CaseBrief AI is built with bank-level security. We use 256-bit AES encryption at rest and TLS 1.3 in transit. Your data is isolated in your own tenant and never used to train our base models.
-            </p>
-            <ul className="space-y-3">
-              <li className="flex items-center gap-3 text-sm font-medium">
-                <CheckCircle className="w-5 h-5 text-primary" /> SOC 2 Type II Compliant
-              </li>
-              <li className="flex items-center gap-3 text-sm font-medium">
-                <CheckCircle className="w-5 h-5 text-primary" /> HIPAA Ready Infrastructure
-              </li>
-              <li className="flex items-center gap-3 text-sm font-medium">
-                <CheckCircle className="w-5 h-5 text-primary" /> Zero-Retention Policy Option
-              </li>
-            </ul>
+      {/* FAQ */}
+      <section className="py-24 bg-background border-t border-white/5">
+        <div className="container mx-auto px-6 max-w-3xl">
+          <div className="text-center mb-16">
+             <h2 className="font-serif text-3xl font-bold mb-4 text-white">Frequently Asked Questions</h2>
           </div>
-          <div className="flex-1 bg-card border border-white/5 rounded-2xl p-8 shadow-2xl">
-            <div className="flex items-center gap-4 mb-6 border-b border-white/5 pb-4">
-              <div className="w-3 h-3 rounded-full bg-red-500" />
-              <div className="w-3 h-3 rounded-full bg-yellow-500" />
-              <div className="w-3 h-3 rounded-full bg-green-500" />
-              <div className="ml-auto text-xs text-muted-foreground font-mono">ENCRYPTION_STATUS: ACTIVE</div>
-            </div>
-            <div className="space-y-4 font-mono text-sm text-green-400">
-              <p>{">"} Initiating secure handshake...</p>
-              <p>{">"} Verifying credentials...</p>
-              <p>{">"} Establishing tunnel...</p>
-              <p>{">"} Connection secured via TLS 1.3</p>
-              <p className="text-primary">{">"} DATA_PROTECTION_LEVEL: MAXIMUM</p>
-            </div>
-          </div>
+          
+          <Accordion type="single" collapsible className="w-full">
+            <AccordionItem value="item-1" className="border-white/10">
+              <AccordionTrigger className="text-white hover:text-primary hover:no-underline">Is my data used to train your AI models?</AccordionTrigger>
+              <AccordionContent className="text-muted-foreground">
+                No. We maintain strict data isolation. Your documents are processed in a private tenant and are never used to train our base models. Your data remains yours.
+              </AccordionContent>
+            </AccordionItem>
+            <AccordionItem value="item-2" className="border-white/10">
+              <AccordionTrigger className="text-white hover:text-primary hover:no-underline">Can I verify the AI's summaries?</AccordionTrigger>
+              <AccordionContent className="text-muted-foreground">
+                Absolutely. Every claim produced by CaseBrief AI includes an inline citation. Clicking the citation opens the original document and highlights the exact source text, so you can verify accuracy instantly.
+              </AccordionContent>
+            </AccordionItem>
+            <AccordionItem value="item-3" className="border-white/10">
+              <AccordionTrigger className="text-white hover:text-primary hover:no-underline">What file types do you support?</AccordionTrigger>
+              <AccordionContent className="text-muted-foreground">
+                We support PDF (including scanned/OCR), Microsoft Word (DOCX), TXT, and MSG/EML email files. We also support audio/video transcriptions for depositions.
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
         </div>
       </section>
 
       {/* Footer */}
       <footer className="py-12 bg-black border-t border-white/10">
-        <div className="container mx-auto px-6 text-center text-muted-foreground text-sm">
-          <p>&copy; 2024 CaseBrief AI. All rights reserved.</p>
+        <div className="container mx-auto px-6">
+          <div className="grid md:grid-cols-4 gap-12 mb-12">
+            <div className="col-span-1 md:col-span-2">
+              <div className="flex items-center gap-2 mb-6">
+                <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
+                  <Scale className="w-5 h-5 text-primary-foreground" />
+                </div>
+                <span className="font-serif font-bold text-xl tracking-tight text-white">CaseBrief AI</span>
+              </div>
+              <p className="text-muted-foreground max-w-sm">
+                The leading AI litigation assistant for forward-thinking law firms. Summarize, verify, and win.
+              </p>
+            </div>
+            <div>
+              <h4 className="font-bold text-white mb-4">Product</h4>
+              <ul className="space-y-2 text-sm text-muted-foreground">
+                <li><a href="#" className="hover:text-primary">Features</a></li>
+                <li><a href="#" className="hover:text-primary">Security</a></li>
+                <li><a href="#" className="hover:text-primary">Pricing</a></li>
+                <li><a href="#" className="hover:text-primary">Enterprise</a></li>
+              </ul>
+            </div>
+            <div>
+              <h4 className="font-bold text-white mb-4">Company</h4>
+              <ul className="space-y-2 text-sm text-muted-foreground">
+                <li><a href="#" className="hover:text-primary">About Us</a></li>
+                <li><a href="#" className="hover:text-primary">Blog</a></li>
+                <li><a href="#" className="hover:text-primary">Careers</a></li>
+                <li><a href="#" className="hover:text-primary">Contact</a></li>
+              </ul>
+            </div>
+          </div>
+          <div className="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-muted-foreground">
+            <p>&copy; 2025 CaseBrief AI Inc. All rights reserved.</p>
+            <div className="flex gap-6">
+              <a href="#" className="hover:text-white">Privacy Policy</a>
+              <a href="#" className="hover:text-white">Terms of Service</a>
+            </div>
+          </div>
         </div>
       </footer>
-    </div>
-  );
-}
-
-function FeatureCard({ icon: Icon, title, description }: { icon: any, title: string, description: string }) {
-  return (
-    <div className="group p-8 rounded-2xl bg-card border border-white/5 hover:border-primary/50 transition-all duration-300 hover:shadow-[0_0_30px_rgba(234,179,8,0.1)] relative overflow-hidden">
-      <div className="absolute top-0 right-0 w-24 h-24 bg-primary/10 rounded-full blur-2xl -translate-y-1/2 translate-x-1/2 group-hover:bg-primary/20 transition-all" />
-      <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center text-primary mb-6 group-hover:scale-110 transition-transform">
-        <Icon className="w-6 h-6" />
-      </div>
-      <h3 className="font-serif text-xl font-bold mb-3">{title}</h3>
-      <p className="text-muted-foreground leading-relaxed">
-        {description}
-      </p>
     </div>
   );
 }

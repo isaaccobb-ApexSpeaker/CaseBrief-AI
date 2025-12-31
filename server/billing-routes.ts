@@ -16,11 +16,12 @@ export function registerBillingRoutes(router: Router) {
   router.get("/api/billing/entitlements", async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
-      if (!user?.organizationId) {
+      const organizationId = user?.organizationId || user?.claims?.sub;
+      if (!organizationId) {
         return res.status(401).json({ error: "Not authenticated" });
       }
 
-      const entitlements = await getOrganizationEntitlements(user.organizationId);
+      const entitlements = await getOrganizationEntitlements(organizationId);
       res.json(entitlements);
     } catch (error) {
       console.error("Error fetching entitlements:", error);
@@ -65,7 +66,8 @@ export function registerBillingRoutes(router: Router) {
   router.post("/api/billing/create-checkout-session", async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
-      if (!user?.organizationId) {
+      const organizationId = user?.organizationId || user?.claims?.sub;
+      if (!organizationId) {
         return res.status(401).json({ error: "Not authenticated" });
       }
 
@@ -93,16 +95,16 @@ export function registerBillingRoutes(router: Router) {
       const [org] = await db
         .select()
         .from(organizations)
-        .where(eq(organizations.id, user.organizationId))
+        .where(eq(organizations.id, organizationId))
         .limit(1);
 
       let customerId = org?.stripeCustomerId;
 
       if (!customerId) {
         const customer = await stripe.customers.create({
-          email: user.email,
+          email: user.email || user.claims?.email,
           metadata: {
-            organizationId: user.organizationId,
+            organizationId: organizationId,
           },
         });
         customerId = customer.id;
@@ -110,7 +112,7 @@ export function registerBillingRoutes(router: Router) {
         await db
           .update(organizations)
           .set({ stripeCustomerId: customerId })
-          .where(eq(organizations.id, user.organizationId));
+          .where(eq(organizations.id, organizationId));
       }
 
       const baseUrl = process.env.REPLIT_DOMAINS?.split(',')[0] 
@@ -130,7 +132,7 @@ export function registerBillingRoutes(router: Router) {
         success_url: `${baseUrl}/dashboard?session_id={CHECKOUT_SESSION_ID}`,
         cancel_url: `${baseUrl}/pricing`,
         metadata: {
-          organizationId: user.organizationId,
+          organizationId: organizationId,
           planType: planType || "",
           billingInterval: billingInterval || "",
         },
@@ -146,7 +148,8 @@ export function registerBillingRoutes(router: Router) {
   router.post("/api/billing/create-portal-session", async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
-      if (!user?.organizationId) {
+      const organizationId = user?.organizationId || user?.claims?.sub;
+      if (!organizationId) {
         return res.status(401).json({ error: "Not authenticated" });
       }
 
@@ -155,7 +158,7 @@ export function registerBillingRoutes(router: Router) {
       const [org] = await db
         .select()
         .from(organizations)
-        .where(eq(organizations.id, user.organizationId))
+        .where(eq(organizations.id, organizationId))
         .limit(1);
 
       if (!org?.stripeCustomerId) {

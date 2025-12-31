@@ -1,5 +1,6 @@
+import { useState } from "react";
 import { useParams } from "wouter";
-import { matters, documents, timelineEvents, keyPeople, claims } from "@/lib/mockData";
+import { matters, documents, timelineEvents, keyPeople, claims, missingDocs, tasks } from "@/lib/mockData";
 import AppLayout from "@/components/layout/AppLayout";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -7,14 +8,37 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { FileText, Download, Share2, Upload, Calendar, Users, AlertCircle, Search, Link as LinkIcon, ChevronRight } from "lucide-react";
+import { FileText, Download, Share2, Upload, Calendar, Users, AlertCircle, Search, Link as LinkIcon, ChevronRight, BrainCircuit, CheckSquare, Clock, History, FileWarning } from "lucide-react";
+import { ProcessingStatus } from "@/components/matter/ProcessingStatus";
+import { AnalysisView } from "@/components/matter/AnalysisView";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
+import { useToast } from "@/hooks/use-toast";
 
 export default function MatterDetail() {
   const { id } = useParams();
-  const matter = matters.find(m => m.id === id) || matters[0]; // Fallback for demo
+  const matter = matters.find(m => m.id === id) || matters[0];
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [activeTab, setActiveTab] = useState("summary");
+  const { toast } = useToast();
+
+  const handleUpload = () => {
+    setIsProcessing(true);
+  };
+
+  const handleProcessingComplete = () => {
+    setIsProcessing(false);
+    toast({
+      title: "Analysis Complete",
+      description: "New evidence processed. 2 contradictions found and timeline updated.",
+      duration: 5000,
+    });
+    setActiveTab("analysis"); // Auto switch to show new insights
+  };
 
   return (
     <AppLayout>
+      <ProcessingStatus isProcessing={isProcessing} onComplete={handleProcessingComplete} />
+      
       <div className="space-y-6 h-[calc(100vh-8rem)] flex flex-col">
         {/* Header */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 shrink-0">
@@ -23,52 +47,87 @@ export default function MatterDetail() {
               <h1 className="font-serif text-3xl font-bold text-foreground">{matter.title}</h1>
               <Badge variant="outline" className="border-primary/50 text-primary">{matter.status}</Badge>
             </div>
-            <p className="text-muted-foreground text-sm">
-              {matter.client} vs. {matter.opposingParty} • {matter.jurisdiction}
-            </p>
+            <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                <span>{matter.client} vs. {matter.opposingParty}</span>
+                <span>•</span>
+                <span className="flex items-center gap-1">
+                    <History className="w-3 h-3" />
+                    Last updated: {new Date(matter.lastUpdated).toLocaleDateString()}
+                </span>
+            </div>
           </div>
           <div className="flex gap-3">
-            <Button variant="outline" className="border-border">
-              <Share2 className="w-4 h-4 mr-2" /> Share
-            </Button>
-            <Button variant="outline" className="border-border">
-              <Download className="w-4 h-4 mr-2" /> Export
-            </Button>
-            <Button className="bg-primary text-primary-foreground hover:bg-primary/90 font-semibold">
-              <Upload className="w-4 h-4 mr-2" /> Upload Docs
+             <Dialog>
+              <DialogTrigger asChild>
+                <Button variant="outline" className="border-border">
+                   <Download className="w-4 h-4 mr-2" /> Attorney Packet
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Export Attorney Ready Packet</DialogTitle>
+                  <DialogDescription>Generate a comprehensive PDF report for court preparation.</DialogDescription>
+                </DialogHeader>
+                <div className="space-y-4 py-4">
+                  <div className="flex items-center gap-3 p-3 border border-border rounded-lg bg-secondary/20">
+                    <CheckSquare className="w-5 h-5 text-primary" />
+                    <span className="text-sm">Executive Summary (Included)</span>
+                  </div>
+                  <div className="flex items-center gap-3 p-3 border border-border rounded-lg bg-secondary/20">
+                     <CheckSquare className="w-5 h-5 text-primary" />
+                     <span className="text-sm">Timeline of Events (Included)</span>
+                  </div>
+                  <div className="flex items-center gap-3 p-3 border border-border rounded-lg bg-secondary/20">
+                     <CheckSquare className="w-5 h-5 text-primary" />
+                     <span className="text-sm">Contradictions Analysis (Included)</span>
+                  </div>
+                  <div className="flex items-center gap-3 p-3 border border-border rounded-lg bg-secondary/20">
+                     <CheckSquare className="w-5 h-5 text-primary" />
+                     <span className="text-sm">Evidence Map (Included)</span>
+                  </div>
+                  <Button className="w-full bg-primary text-primary-foreground">Download PDF Packet</Button>
+                </div>
+              </DialogContent>
+            </Dialog>
+
+            <Button onClick={handleUpload} disabled={isProcessing} className="bg-primary text-primary-foreground hover:bg-primary/90 font-semibold shadow-[0_0_15px_rgba(234,179,8,0.3)] transition-all">
+              <Upload className="w-4 h-4 mr-2" /> 
+              {isProcessing ? "Processing..." : "Upload & Analyze"}
             </Button>
           </div>
         </div>
 
         {/* Main Workspace */}
-        <Tabs defaultValue="summary" className="flex-1 flex flex-col min-h-0">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col min-h-0">
           <div className="border-b border-border shrink-0">
-            <TabsList className="h-12 bg-transparent p-0 gap-6">
-              <TabsTrigger value="summary" className="h-full rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary px-2 font-medium">
-                Executive Summary
+            <TabsList className="h-12 bg-transparent p-0 gap-2 overflow-x-auto w-full justify-start">
+              <TabsTrigger value="summary" className="h-full rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary px-4 font-medium transition-all">
+                Overview
               </TabsTrigger>
-              <TabsTrigger value="timeline" className="h-full rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary px-2 font-medium">
+              <TabsTrigger value="analysis" className="h-full rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary px-4 font-medium transition-all flex items-center gap-2">
+                <BrainCircuit className="w-4 h-4" /> AI Analysis
+              </TabsTrigger>
+              <TabsTrigger value="timeline" className="h-full rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary px-4 font-medium transition-all">
                 Timeline
               </TabsTrigger>
-              <TabsTrigger value="claims" className="h-full rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary px-2 font-medium">
-                Claims & Issues
+              <TabsTrigger value="claims" className="h-full rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary px-4 font-medium transition-all">
+                Claims
               </TabsTrigger>
-              <TabsTrigger value="people" className="h-full rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary px-2 font-medium">
-                Key People
-              </TabsTrigger>
-              <TabsTrigger value="evidence" className="h-full rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary px-2 font-medium">
-                Evidence Map
+               <TabsTrigger value="actions" className="h-full rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary px-4 font-medium transition-all flex items-center gap-2">
+                Actions
+                <Badge className="ml-1 h-5 w-5 rounded-full p-0 flex items-center justify-center bg-primary text-primary-foreground text-[10px]">{tasks.filter(t=>t.status==='Pending').length}</Badge>
               </TabsTrigger>
             </TabsList>
           </div>
 
           <div className="flex-1 min-h-0 pt-6">
-            <TabsContent value="summary" className="h-full m-0">
+            {/* OVERVIEW TAB */}
+            <TabsContent value="summary" className="h-full m-0 animate-in fade-in slide-in-from-bottom-2 duration-300">
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 h-full">
                 {/* Main Summary */}
                 <Card className="lg:col-span-2 border-border bg-card h-full flex flex-col shadow-sm">
                   <CardHeader>
-                    <CardTitle className="font-serif">Case Overview</CardTitle>
+                    <CardTitle className="font-serif">Case Executive Summary</CardTitle>
                     <CardDescription>Generated from {documents.length} documents</CardDescription>
                   </CardHeader>
                   <CardContent className="flex-1 min-h-0 p-0">
@@ -77,6 +136,16 @@ export default function MatterDetail() {
                         <p className="lead text-foreground text-lg mb-4">
                           This case involves a dissolution of marriage between Sarah Smith (Petitioner) and John Smith (Respondent), filed in San Francisco Superior Court. Primary contested issues include child custody arrangements for two minor children and characterization of assets, specifically the family residence and a startup equity stake held by Respondent.
                         </p>
+                        
+                        <div className="my-6 p-4 rounded-lg bg-yellow-500/10 border border-yellow-500/20">
+                            <h4 className="text-yellow-500 font-bold text-sm mb-2 flex items-center gap-2">
+                                <AlertCircle className="w-4 h-4" /> AI Insight
+                            </h4>
+                            <p className="text-sm text-yellow-500/90">
+                                Recent deposition analysis reveals a significant discrepancy in Respondent's declared income vs. bank deposits. See <strong>AI Analysis</strong> tab for details.
+                            </p>
+                        </div>
+
                         <h3 className="text-foreground font-serif text-lg mt-6 mb-2">Background</h3>
                         <p>
                           Parties were married for 14 years. Separation occurred physically in March 2020, though financial entanglement continued until late 2024. Petitioner alleges Respondent has concealed assets in offshore accounts <Citation id="1" doc="Financial Affidavit" page="4" />.
@@ -85,12 +154,6 @@ export default function MatterDetail() {
                         <p>
                           Discovery is ongoing. Respondent's deposition was conducted on Dec 15, 2024, where inconsistencies regarding income were noted <Citation id="2" doc="Deposition Transcript" page="12-15" />. A Case Management Conference is scheduled for Jan 15, 2025.
                         </p>
-                        <h3 className="text-foreground font-serif text-lg mt-6 mb-2">Strategic Recommendations</h3>
-                        <ul className="list-disc pl-4 space-y-2">
-                          <li>File motion to compel production of startup financial records.</li>
-                          <li>Retain forensic accountant to trace funds from joint accounts to Respondent's personal crypto wallets.</li>
-                          <li>Prepare settlement offer regarding custody schedule (proposing 60/40 split).</li>
-                        </ul>
                       </div>
                     </ScrollArea>
                   </CardContent>
@@ -107,10 +170,20 @@ export default function MatterDetail() {
                         <div className="space-y-2">
                           {documents.map((doc) => (
                             <div key={doc.id} className="flex items-center gap-3 p-3 rounded-md hover:bg-muted/50 cursor-pointer group transition-colors border border-transparent hover:border-border">
-                              <FileText className="w-4 h-4 text-primary shrink-0" />
+                              <div className={`w-8 h-8 rounded flex items-center justify-center shrink-0 ${
+                                doc.type === 'pleading' ? 'bg-blue-500/20 text-blue-500' :
+                                doc.type === 'financial_statement' ? 'bg-green-500/20 text-green-500' :
+                                doc.type === 'transcript' ? 'bg-purple-500/20 text-purple-500' :
+                                'bg-muted text-muted-foreground'
+                              }`}>
+                                <FileText className="w-4 h-4" />
+                              </div>
                               <div className="min-w-0">
                                 <p className="text-sm font-medium truncate group-hover:text-primary transition-colors">{doc.name}</p>
-                                <p className="text-xs text-muted-foreground">{doc.uploadDate}</p>
+                                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                                    <span className="uppercase text-[10px] tracking-wider font-semibold opacity-70">{doc.type.replace('_', ' ')}</span>
+                                    <span>• {doc.uploadDate}</span>
+                                </div>
                               </div>
                             </div>
                           ))}
@@ -118,26 +191,17 @@ export default function MatterDetail() {
                       </ScrollArea>
                     </CardContent>
                   </Card>
-                  
-                  <Card className="border-primary/20 bg-primary/5 shrink-0">
-                    <CardContent className="p-4">
-                      <h4 className="font-bold text-primary mb-2 text-sm flex items-center gap-2">
-                        <AlertCircle className="w-4 h-4" /> Missing Information
-                      </h4>
-                      <p className="text-xs text-muted-foreground mb-3">
-                        Based on the analysis, the following documents appear to be missing from the file:
-                      </p>
-                      <ul className="text-xs space-y-1 list-disc pl-4 text-foreground/80">
-                        <li>2023 Tax Returns for Respondent</li>
-                        <li>Deed to Vacation Property</li>
-                      </ul>
-                    </CardContent>
-                  </Card>
                 </div>
               </div>
             </TabsContent>
 
-            <TabsContent value="timeline" className="h-full m-0">
+            {/* AI ANALYSIS TAB (NEW) */}
+            <TabsContent value="analysis" className="h-full m-0 animate-in fade-in slide-in-from-bottom-2 duration-300">
+                <AnalysisView />
+            </TabsContent>
+
+            {/* TIMELINE TAB */}
+            <TabsContent value="timeline" className="h-full m-0 animate-in fade-in slide-in-from-bottom-2 duration-300">
               <Card className="h-full border-border bg-card flex flex-col">
                 <CardHeader>
                   <CardTitle className="font-serif">Chronological Timeline</CardTitle>
@@ -169,37 +233,8 @@ export default function MatterDetail() {
               </Card>
             </TabsContent>
 
-            <TabsContent value="people" className="h-full m-0">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                 {keyPeople.map((person, i) => (
-                    <Card key={i} className="border-border bg-card/50 hover:bg-card hover:border-primary/30 transition-all">
-                      <CardHeader className="flex flex-row items-center gap-4 pb-2">
-                        <div className="w-12 h-12 rounded-full bg-secondary flex items-center justify-center text-lg font-bold text-secondary-foreground">
-                          {person.name.charAt(0)}
-                        </div>
-                        <div>
-                          <CardTitle className="text-lg">{person.name}</CardTitle>
-                          <Badge variant="secondary" className="mt-1">{person.role}</Badge>
-                        </div>
-                      </CardHeader>
-                      <CardContent>
-                         <div className="grid grid-cols-2 gap-4 text-sm mt-2">
-                            <div>
-                              <span className="text-muted-foreground text-xs uppercase tracking-wide">Relationship</span>
-                              <p className="font-medium">{person.relationship}</p>
-                            </div>
-                            <div>
-                              <span className="text-muted-foreground text-xs uppercase tracking-wide">Notes</span>
-                              <p className="font-medium">{person.notes}</p>
-                            </div>
-                         </div>
-                      </CardContent>
-                    </Card>
-                 ))}
-              </div>
-            </TabsContent>
-            
-             <TabsContent value="claims" className="h-full m-0">
+            {/* CLAIMS TAB */}
+            <TabsContent value="claims" className="h-full m-0 animate-in fade-in slide-in-from-bottom-2 duration-300">
               <Card className="h-full border-border bg-card flex flex-col">
                 <CardHeader>
                   <CardTitle className="font-serif">Legal Claims & Issues</CardTitle>
@@ -227,6 +262,63 @@ export default function MatterDetail() {
                 </CardContent>
               </Card>
             </TabsContent>
+
+            {/* ACTIONS TAB (NEW) */}
+             <TabsContent value="actions" className="h-full m-0 animate-in fade-in slide-in-from-bottom-2 duration-300">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 h-full">
+                  <Card className="border-border bg-card">
+                      <CardHeader>
+                          <CardTitle className="font-serif flex items-center gap-2">
+                              <CheckSquare className="w-5 h-5 text-primary" />
+                              Recommended Actions
+                          </CardTitle>
+                          <CardDescription>AI-generated tasks based on case status</CardDescription>
+                      </CardHeader>
+                      <CardContent className="space-y-4">
+                          {tasks.map(task => (
+                              <div key={task.id} className="flex items-center justify-between p-3 rounded-md bg-secondary/30 border border-transparent hover:border-border transition-all group">
+                                  <div className="flex items-center gap-3">
+                                      <div className={`w-2 h-2 rounded-full ${task.priority === 'High' ? 'bg-red-500' : 'bg-yellow-500'}`} />
+                                      <div>
+                                          <p className="font-medium text-sm group-hover:text-primary transition-colors">{task.title}</p>
+                                          <div className="flex items-center gap-2 text-xs text-muted-foreground mt-0.5">
+                                              <Calendar className="w-3 h-3" />
+                                              Due: {task.dueDate}
+                                          </div>
+                                      </div>
+                                  </div>
+                                  <Button size="sm" variant="outline" className="h-8 text-xs">Mark Done</Button>
+                              </div>
+                          ))}
+                      </CardContent>
+                  </Card>
+
+                  <Card className="border-border bg-card">
+                      <CardHeader>
+                          <CardTitle className="font-serif flex items-center gap-2 text-yellow-500">
+                              <FileWarning className="w-5 h-5" />
+                              Missing Documents
+                          </CardTitle>
+                          <CardDescription>Request these documents to complete your file</CardDescription>
+                      </CardHeader>
+                      <CardContent className="space-y-4">
+                           {missingDocs.map(doc => (
+                               <div key={doc.id} className="p-3 rounded-md bg-yellow-500/5 border border-yellow-500/10 hover:border-yellow-500/30 transition-all">
+                                   <div className="flex justify-between items-start mb-1">
+                                       <h5 className="font-semibold text-sm">{doc.name}</h5>
+                                       <Badge variant="outline" className="text-yellow-500 border-yellow-500/30 text-[10px] h-5">{doc.priority}</Badge>
+                                   </div>
+                                   <p className="text-xs text-muted-foreground mb-3">{doc.reason}</p>
+                                   <Button size="sm" variant="ghost" className="h-7 text-xs w-full border border-border hover:bg-background">
+                                       Generate Request Email
+                                   </Button>
+                               </div>
+                           ))}
+                      </CardContent>
+                  </Card>
+              </div>
+            </TabsContent>
+
           </div>
         </Tabs>
       </div>

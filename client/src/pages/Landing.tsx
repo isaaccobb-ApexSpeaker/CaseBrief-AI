@@ -103,9 +103,6 @@ export default function Landing() {
               <Button size="lg" className="h-16 px-10 text-lg bg-primary text-primary-foreground hover:bg-primary/90 font-bold shadow-[0_0_40px_rgba(234,179,8,0.3)] hover:shadow-[0_0_60px_rgba(234,179,8,0.5)] transition-all duration-300 w-full sm:w-auto" onClick={() => window.location.href = "/api/login"}>
                 Start Free Trial <ArrowRight className="ml-2 w-5 h-5" />
               </Button>
-              <Button size="lg" variant="outline" className="h-16 px-10 text-lg border-white/10 hover:bg-white/5 backdrop-blur-sm text-white w-full sm:w-auto">
-                Book a Demo
-              </Button>
             </div>
           </div>
         </div>

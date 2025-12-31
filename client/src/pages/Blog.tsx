@@ -39,6 +39,18 @@ const blogPosts: BlogPost[] = [
       "Efficient preparation is not about cutting corners. It's about using time intentionally."
     ],
     disclaimer: "Informational only. Not legal advice."
+  },
+  {
+    id: "black-box-ai-risk",
+    title: "The Risk of Black-Box AI in Legal Work",
+    category: "Legal Technology & Productivity",
+    content: [
+      "Artificial intelligence tools are becoming more common in professional settings, including legal practice. While these tools can accelerate routine tasks, they also introduce new risks when outputs cannot be verified.",
+      "\"Black-box\" systems generate results without showing how conclusions were reached or where information came from. In legal work, this lack of transparency can undermine confidence and accountability.",
+      "Responsible use of technology requires visibility. Legal professionals must be able to trace outputs back to original sources, review context, and apply their own judgment.",
+      "Technology should support accuracy, not obscure it. Tools that emphasize transparency and reviewability are better aligned with the standards legal professionals are expected to uphold."
+    ],
+    disclaimer: "Informational only. Not legal advice."
   }
 ];
 

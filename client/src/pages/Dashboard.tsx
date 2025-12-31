@@ -1,16 +1,20 @@
+import { useState } from "react";
 import { matters, documents } from "@/lib/mockData";
 import AppLayout from "@/components/layout/AppLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Briefcase, FileText, Clock, Plus, ArrowUpRight } from "lucide-react";
 import { Link } from "wouter";
+import { NewMatterDialog } from "@/components/matters/NewMatterDialog";
 
 export default function Dashboard() {
+  const [newMatterOpen, setNewMatterOpen] = useState(false);
   const activeMatters = matters.filter(m => m.status === "Active");
   const recentDocs = documents.slice(0, 3);
 
   return (
     <AppLayout>
+      <NewMatterDialog open={newMatterOpen} onOpenChange={setNewMatterOpen} />
       <div className="space-y-8">
         {/* Welcome Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -22,7 +26,11 @@ export default function Dashboard() {
              <Link href="/matters">
               <Button variant="outline" className="border-primary/20 hover:bg-primary/5">View All Matters</Button>
             </Link>
-            <Button className="bg-primary text-primary-foreground hover:bg-primary/90 font-semibold shadow-lg shadow-primary/20">
+            <Button 
+              className="bg-primary text-primary-foreground hover:bg-primary/90 font-semibold shadow-lg shadow-primary/20"
+              onClick={() => setNewMatterOpen(true)}
+              data-testid="button-new-matter"
+            >
               <Plus className="w-4 h-4 mr-2" /> New Matter
             </Button>
           </div>

@@ -9,7 +9,7 @@ import { users } from "./models/auth";
 
 // Enums
 export const matterStatusEnum = pgEnum("matter_status", ["Active", "Pending", "Closed", "Archived"]);
-export const practiceAreaEnum = pgEnum("practice_area", ["family_law", "personal_injury", "employment_law", "criminal_defense", "civil_litigation"]);
+export const practiceAreaEnum = pgEnum("practice_area", ["family_law", "personal_injury", "employment_law", "criminal_defense", "civil_litigation", "estate_planning"]);
 export const documentTypeEnum = pgEnum("document_type", ["pleading", "financial_statement", "transcript", "exhibit", "correspondence", "medical_record", "other"]);
 export const taskPriorityEnum = pgEnum("task_priority", ["Low", "Medium", "High"]);
 export const taskStatusEnum = pgEnum("task_status", ["Pending", "In Progress", "Completed"]);

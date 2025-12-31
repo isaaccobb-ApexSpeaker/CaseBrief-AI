@@ -7,9 +7,11 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Plus, Search, Filter } from "lucide-react";
 import { Link } from "wouter";
+import { NewMatterDialog } from "@/components/matters/NewMatterDialog";
 
 export default function MattersList() {
   const [searchTerm, setSearchTerm] = useState("");
+  const [newMatterOpen, setNewMatterOpen] = useState(false);
 
   const filteredMatters = matters.filter(m => 
     m.title.toLowerCase().includes(searchTerm.toLowerCase()) || 
@@ -18,13 +20,18 @@ export default function MattersList() {
 
   return (
     <AppLayout>
+      <NewMatterDialog open={newMatterOpen} onOpenChange={setNewMatterOpen} />
       <div className="space-y-6">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
             <h1 className="font-serif text-3xl font-bold text-foreground">Matters</h1>
             <p className="text-muted-foreground mt-1">Manage your cases and access automated summaries.</p>
           </div>
-          <Button className="bg-primary text-primary-foreground hover:bg-primary/90 font-semibold shadow-lg shadow-primary/20">
+          <Button 
+            className="bg-primary text-primary-foreground hover:bg-primary/90 font-semibold shadow-lg shadow-primary/20"
+            onClick={() => setNewMatterOpen(true)}
+            data-testid="button-new-matter"
+          >
             <Plus className="w-4 h-4 mr-2" /> New Matter
           </Button>
         </div>

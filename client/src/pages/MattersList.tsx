@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { matters } from "@/lib/mockData";
+import { matters, DEMO_LABEL } from "@/lib/mockData";
 import AppLayout from "@/components/layout/AppLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Search, Filter } from "lucide-react";
+import { Plus, Search, Filter, FlaskConical } from "lucide-react";
 import { Link } from "wouter";
 import { NewMatterDialog } from "@/components/matters/NewMatterDialog";
 
@@ -67,11 +67,18 @@ export default function MattersList() {
             </TableHeader>
             <TableBody>
               {filteredMatters.map((matter) => (
-                <TableRow key={matter.id} className="border-border hover:bg-muted/30 transition-colors">
+                <TableRow key={matter.id} className={`border-border hover:bg-muted/30 transition-colors ${matter.isDemo ? 'bg-amber-500/5' : ''}`}>
                   <TableCell className="font-medium">
                     <Link href={`/matter/${matter.id}`}>
                       <div className="cursor-pointer hover:text-primary transition-colors">
-                        <div className="text-base font-serif font-semibold">{matter.title}</div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-base font-serif font-semibold">{matter.title}</span>
+                          {matter.isDemo && (
+                            <Badge variant="outline" className="bg-amber-500/10 text-amber-700 border-amber-500/30 text-[10px] gap-1" data-testid={`badge-demo-${matter.id}`}>
+                              <FlaskConical className="w-3 h-3" /> {DEMO_LABEL}
+                            </Badge>
+                          )}
+                        </div>
                         <div className="text-xs text-muted-foreground">{matter.jurisdiction}</div>
                       </div>
                     </Link>

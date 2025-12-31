@@ -14,9 +14,11 @@ export interface Matter {
   lastUpdated: string;
   documentCount: number;
   versions: Version[];
-  // New fields for templates
   templateId: string;
+  isDemo?: boolean;
 }
+
+export const DEMO_LABEL = "Fictional – Demo Only";
 
 export interface Version {
   id: string;
@@ -121,6 +123,50 @@ export const templates: Record<string, MatterTemplate> = {
 };
 
 export const matters: Matter[] = [
+  // Demo Matters - Fictional data for demonstration purposes
+  {
+    id: "demo-matter-1",
+    title: "In re Marriage of Johnson",
+    client: "Sarah Johnson",
+    opposingParty: "Michael Johnson",
+    jurisdiction: "Demo Court - Fictional",
+    type: "Family Law",
+    templateId: "family_law",
+    status: "Active",
+    lastUpdated: new Date().toISOString(),
+    documentCount: 5,
+    versions: [],
+    isDemo: true,
+  },
+  {
+    id: "demo-matter-2",
+    title: "Williams v. Acme Corporation",
+    client: "James Williams",
+    opposingParty: "Acme Corporation",
+    jurisdiction: "Demo Court - Fictional",
+    type: "Personal Injury",
+    templateId: "personal_injury",
+    status: "Active",
+    lastUpdated: new Date().toISOString(),
+    documentCount: 6,
+    versions: [],
+    isDemo: true,
+  },
+  {
+    id: "demo-matter-3",
+    title: "Chen v. TechStart Inc.",
+    client: "Linda Chen",
+    opposingParty: "TechStart Inc.",
+    jurisdiction: "Demo Court - Fictional",
+    type: "Employment Law",
+    templateId: "employment_law",
+    status: "Active",
+    lastUpdated: new Date().toISOString(),
+    documentCount: 5,
+    versions: [],
+    isDemo: true,
+  },
+  // Real user matters below
   {
     id: "M-2024-001",
     title: "Smith v. Smith (Divorce)",

@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { matters, documents } from "@/lib/mockData";
+import { matters, documents, DEMO_LABEL } from "@/lib/mockData";
 import AppLayout from "@/components/layout/AppLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Briefcase, FileText, Clock, Plus, ArrowUpRight } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Briefcase, FileText, Clock, Plus, ArrowUpRight, FlaskConical } from "lucide-react";
 import { Link } from "wouter";
 import { NewMatterDialog } from "@/components/matters/NewMatterDialog";
 
@@ -75,9 +76,16 @@ export default function Dashboard() {
               <div className="space-y-4">
                 {activeMatters.slice(0, 3).map((matter) => (
                   <Link key={matter.id} href={`/matter/${matter.id}`}>
-                    <div className="group flex items-center justify-between p-4 rounded-lg border border-border bg-background hover:border-primary/50 transition-all cursor-pointer hover:shadow-md">
+                    <div className={`group flex items-center justify-between p-4 rounded-lg border bg-background hover:border-primary/50 transition-all cursor-pointer hover:shadow-md ${matter.isDemo ? 'border-amber-500/30 bg-amber-500/5' : 'border-border'}`}>
                       <div>
-                        <h4 className="font-semibold group-hover:text-primary transition-colors">{matter.title}</h4>
+                        <div className="flex items-center gap-2">
+                          <h4 className="font-semibold group-hover:text-primary transition-colors">{matter.title}</h4>
+                          {matter.isDemo && (
+                            <Badge variant="outline" className="bg-amber-500/10 text-amber-700 border-amber-500/30 text-[10px] gap-1" data-testid={`badge-demo-${matter.id}`}>
+                              <FlaskConical className="w-3 h-3" /> {DEMO_LABEL}
+                            </Badge>
+                          )}
+                        </div>
                         <div className="flex items-center gap-2 mt-1 text-xs text-muted-foreground">
                           <span className="bg-primary/10 text-primary px-2 py-0.5 rounded-full">{matter.type}</span>
                           <span>• {matter.client}</span>

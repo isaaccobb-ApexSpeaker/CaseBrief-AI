@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight, CheckCircle, Shield, Zap, FileText, Database, Scale, Clock, ChevronDown, Lock, Check, Upload, BrainCircuit, Volume2, VolumeX } from "lucide-react";
 import heroImage from "@assets/generated_images/abstract_legal_technology_digital_background_with_documents_and_nodes.png";
 import logoImage from "@/assets/casebrief-logo.png";
-import promoVideo from "@/assets/promo-video.webm";
+import promoVideo from "@/assets/promo-video.mp4";
 import { DemoSection } from "@/components/landing/DemoSection";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { useAuth } from "@/hooks/use-auth";

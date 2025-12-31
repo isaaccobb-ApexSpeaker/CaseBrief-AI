@@ -1,16 +1,19 @@
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, CheckCircle, Shield, Zap, FileText, Database, Scale, Clock, ChevronDown, Lock, Check, Upload, BrainCircuit } from "lucide-react";
+import { ArrowRight, CheckCircle, Shield, Zap, FileText, Database, Scale, Clock, ChevronDown, Lock, Check, Upload, BrainCircuit, Volume2, VolumeX } from "lucide-react";
 import heroImage from "@assets/generated_images/abstract_legal_technology_digital_background_with_documents_and_nodes.png";
 import logoImage from "@/assets/logo.png";
+import promoVideo from "@/assets/promo-video.webm";
 import { DemoSection } from "@/components/landing/DemoSection";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { useAuth } from "@/hooks/use-auth";
-import { useEffect } from "react";
+import { useEffect, useState, useRef } from "react";
 
 export default function Landing() {
   const { isAuthenticated, isLoading } = useAuth();
   const [, setLocation] = useLocation();
+  const [isMuted, setIsMuted] = useState(true);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
   // Redirect authenticated users to dashboard
   useEffect(() => {
@@ -121,6 +124,44 @@ export default function Landing() {
              <div className="text-xl font-serif font-bold text-white">SKADDEN</div>
              <div className="text-xl font-serif font-bold text-white">DLA PIPER</div>
              <div className="text-xl font-serif font-bold text-white">JONES DAY</div>
+          </div>
+        </div>
+      </section>
+
+      {/* Video Section */}
+      <section className="py-20 bg-gradient-to-b from-background to-card/30">
+        <div className="container mx-auto px-6">
+          <div className="text-center mb-12">
+            <h2 className="font-serif text-3xl md:text-4xl font-bold mb-4 text-white">See CaseBrief AI in Action</h2>
+            <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+              Watch how attorneys transform hours of document review into minutes.
+            </p>
+          </div>
+          
+          <div className="max-w-4xl mx-auto relative group">
+            <div className="relative rounded-2xl overflow-hidden border border-white/10 shadow-2xl shadow-primary/10">
+              <video
+                ref={videoRef}
+                src={promoVideo}
+                className="w-full aspect-video object-cover"
+                autoPlay
+                loop
+                muted={isMuted}
+                playsInline
+              />
+              <button
+                onClick={() => {
+                  setIsMuted(!isMuted);
+                  if (videoRef.current) {
+                    videoRef.current.muted = !isMuted;
+                  }
+                }}
+                className="absolute bottom-4 right-4 p-3 rounded-full bg-black/60 hover:bg-black/80 text-white transition-all duration-200 backdrop-blur-sm border border-white/20"
+                data-testid="button-toggle-mute"
+              >
+                {isMuted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
+              </button>
+            </div>
           </div>
         </div>
       </section>

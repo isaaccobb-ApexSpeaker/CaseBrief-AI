@@ -1,0 +1,37 @@
+Build a SaaS web app called “CaseBrief AI” for attorneys (starting with family law) that automatically summarizes case files with citations.
+
+Core workflow:
+	1.	User signs up, starts a free trial, and lands in a dashboard.
+	2.	User creates a “Matter” (case) with metadata (client name, opposing party, jurisdiction, case type).
+	3.	User uploads documents (PDF/DOCX/TXT/emails) and the app extracts text, chunks it, stores it, and indexes it for retrieval.
+	4.	App generates:
+
+	•	Executive summary (1 page)
+	•	Timeline of events (dated bullets)
+	•	Key people/entities (names, roles, relationships)
+	•	Claims/issues list (family law oriented: custody, support, assets, DV, motions)
+	•	Evidence map (which doc supports which fact)
+	•	Deposition digest (if deposition transcript uploaded)
+	•	“Questions to ask” checklist for next client meeting
+
+	5.	Every statement in outputs must include citations linking to source document + page (or paragraph) and excerpt highlight.
+	6.	Provide export: PDF, Word, and copy-to-clipboard; allow shareable link with permissions.
+
+Non-functional requirements:
+	•	Fast: show progress status per doc; background processing with job queue.
+	•	Secure: encryption at rest + in transit; per-tenant isolation; audit logs.
+	•	Lawyer-friendly UI: clean, dark gradient landing page; strong typography; trust badges; clear CTA.
+
+Tech requirements:
+	•	Frontend: Next.js + Tailwind
+	•	Backend: Node/Express or Next API routes
+	•	DB: Postgres (Prisma)
+	•	File storage: S3-compatible
+	•	Document parsing: pdf parsing + docx parsing
+	•	RAG summarization with citations: store chunks + embeddings; retrieve top chunks per section; generate structured outputs; citations map back to chunk metadata (doc, page, offset).
+
+Build pages: Landing, Pricing, Sign In/Up, Dashboard, Matters list, Matter detail, Upload screen, Summary viewer with citations, Export screen, Settings/Billing, Admin health page.
+
+Also create seed content and a polished landing page similar to premium legal SaaS: headline “Summarize case files in seconds, not hours”, subtext, feature cards, security section, testimonials placeholders, FAQ, and sticky CTA.
+
+Output complete runnable code with environment variables documented and a clear README.

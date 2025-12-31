@@ -2,6 +2,7 @@ import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, CheckCircle, Shield, Zap, FileText, Database, Scale, Clock, ChevronDown, Lock, Check, Upload, BrainCircuit } from "lucide-react";
 import heroImage from "@assets/generated_images/abstract_legal_technology_digital_background_with_documents_and_nodes.png";
+import logoImage from "@/assets/logo.png";
 import { DemoSection } from "@/components/landing/DemoSection";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { useAuth } from "@/hooks/use-auth";
@@ -40,11 +41,8 @@ export default function Landing() {
       {/* Sticky Navigation */}
       <nav className="fixed top-0 w-full z-50 border-b border-white/5 bg-background/80 backdrop-blur-md supports-[backdrop-filter]:bg-background/60">
         <div className="container mx-auto px-6 h-20 flex items-center justify-between">
-          <div className="flex items-center gap-3 group cursor-pointer">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-amber-600 flex items-center justify-center shadow-lg shadow-primary/20 group-hover:shadow-primary/40 transition-all duration-300">
-              <Scale className="w-6 h-6 text-primary-foreground" />
-            </div>
-            <span className="font-serif font-bold text-2xl tracking-tight text-white group-hover:text-primary transition-colors">CaseBrief AI</span>
+          <div className="flex items-center gap-2 group cursor-pointer">
+            <img src={logoImage} alt="CaseBrief AI" className="h-10 object-contain" />
           </div>
           
           <div className="hidden md:flex items-center gap-8 text-sm font-medium text-muted-foreground">

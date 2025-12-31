@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { LayoutDashboard, Briefcase, FileText, Settings, Bell, Search, LogOut, Menu, PieChart } from "lucide-react";
+import logoImage from "@/assets/logo.png";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -69,13 +70,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   const SidebarContent = () => (
     <div className="flex flex-col h-full bg-sidebar text-sidebar-foreground border-r border-sidebar-border">
-      <div className="p-6 border-b border-sidebar-border/50">
+      <div className="p-4 border-b border-sidebar-border/50">
         <Link href="/dashboard">
-          <div className="flex items-center gap-3 cursor-pointer">
-            <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
-              <ScaleIcon className="w-5 h-5 text-primary-foreground" />
-            </div>
-            <span className="font-serif font-bold text-xl tracking-tight">CaseBrief AI</span>
+          <div className="flex items-center cursor-pointer">
+            <img src={logoImage} alt="CaseBrief AI" className="h-8 object-contain" />
           </div>
         </Link>
       </div>

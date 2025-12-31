@@ -26,6 +26,19 @@ const blogPosts: BlogPost[] = [
       "As legal teams increasingly explore technology to manage growing volumes of information, traceability should be a baseline requirement — not a luxury."
     ],
     disclaimer: "Informational only. Not legal advice."
+  },
+  {
+    id: "hearing-preparation",
+    title: "How to Prepare for a Hearing When Time Is Limited",
+    category: "Case Preparation & Workflow",
+    content: [
+      "Hearing preparation often happens under tight deadlines. Documents arrive late, transcripts are lengthy, and key facts are scattered across multiple sources.",
+      "A practical approach starts with structure:\n1. Identify the core issues before reviewing everything\n2. Build a chronological timeline of relevant events\n3. Map each factual point to its supporting document\n4. Flag gaps or inconsistencies early",
+      "This method reduces redundant review and helps focus attention where it matters most. Rather than rereading entire files, legal professionals can prioritize verification and strategy.",
+      "Technology can assist in organizing information, but preparation still requires professional oversight. The goal is not to remove judgment from the process — it's to support it with clearer inputs.",
+      "Efficient preparation is not about cutting corners. It's about using time intentionally."
+    ],
+    disclaimer: "Informational only. Not legal advice."
   }
 ];
 
@@ -70,7 +83,7 @@ export default function Blog() {
                   
                   <div className="space-y-4 text-muted-foreground leading-relaxed text-lg">
                     {post.content.map((paragraph, idx) => (
-                      <p key={idx}>{paragraph}</p>
+                      <p key={idx} className="whitespace-pre-line">{paragraph}</p>
                     ))}
                   </div>
                   

@@ -20,13 +20,14 @@ interface EntitlementsResponse {
 export function PlanUsageWidget() {
   const [showUpgrade, setShowUpgrade] = useState(false);
 
-  const { data: entitlements, isLoading } = useQuery<EntitlementsResponse>({
+  const { data: entitlements, isLoading, isError } = useQuery<EntitlementsResponse>({
     queryKey: ["/api/billing/entitlements"],
     queryFn: async () => {
       const res = await fetch("/api/billing/entitlements", { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch entitlements");
       return res.json();
     },
+    retry: 1,
   });
 
   if (isLoading) {
@@ -38,13 +39,21 @@ export function PlanUsageWidget() {
     );
   }
 
-  if (!entitlements) return null;
+  const fallbackEntitlements: EntitlementsResponse = {
+    planType: "free",
+    billingInterval: null,
+    activeMatterLimit: 3,
+    activeMatterCount: 0,
+    isOverLimit: false,
+    features: { priorityProcessing: false },
+  };
 
-  const plan = getPlan(entitlements.planType);
-  const usagePercent = entitlements.activeMatterLimit === -1 
+  const data = entitlements || fallbackEntitlements;
+  const plan = getPlan(data.planType);
+  const usagePercent = data.activeMatterLimit === -1 
     ? 0 
-    : Math.min(100, (entitlements.activeMatterCount / entitlements.activeMatterLimit) * 100);
-  const isUnlimited = entitlements.activeMatterLimit === -1;
+    : Math.min(100, (data.activeMatterCount / data.activeMatterLimit) * 100);
+  const isUnlimited = data.activeMatterLimit === -1;
 
   return (
     <>
@@ -52,11 +61,11 @@ export function PlanUsageWidget() {
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
             <span className="text-sm font-medium text-white">{plan.name} Plan</span>
-            {entitlements.billingInterval && (
-              <span className="text-xs text-muted-foreground capitalize">({entitlements.billingInterval})</span>
+            {data.billingInterval && (
+              <span className="text-xs text-muted-foreground capitalize">({data.billingInterval})</span>
             )}
           </div>
-          {entitlements.features.priorityProcessing && (
+          {data.features.priorityProcessing && (
             <div className="flex items-center gap-1 text-xs text-primary" title="Priority Processing">
               <Zap className="w-3 h-3" />
               <span>Priority</span>
@@ -67,21 +76,21 @@ export function PlanUsageWidget() {
         <div className="mb-3">
           <div className="flex items-center justify-between text-xs mb-1">
             <span className="text-muted-foreground">Active Matters</span>
-            <span className={entitlements.isOverLimit ? "text-orange-400" : "text-white"}>
-              {entitlements.activeMatterCount}
-              {!isUnlimited && <span className="text-muted-foreground"> / {entitlements.activeMatterLimit}</span>}
+            <span className={data.isOverLimit ? "text-orange-400" : "text-white"}>
+              {data.activeMatterCount}
+              {!isUnlimited && <span className="text-muted-foreground"> / {data.activeMatterLimit}</span>}
               {isUnlimited && <span className="text-muted-foreground"> (Unlimited)</span>}
             </span>
           </div>
           {!isUnlimited && (
             <Progress 
               value={usagePercent} 
-              className={`h-1.5 ${entitlements.isOverLimit ? '[&>div]:bg-orange-400' : ''}`}
+              className={`h-1.5 ${data.isOverLimit ? '[&>div]:bg-orange-400' : ''}`}
             />
           )}
         </div>
 
-        {entitlements.isOverLimit && (
+        {data.isOverLimit && (
           <div className="bg-orange-500/10 border border-orange-500/20 rounded-md p-2 mb-3">
             <p className="text-xs text-orange-400">
               You're over your matter limit. Some features are locked for new matters.
@@ -89,7 +98,7 @@ export function PlanUsageWidget() {
           </div>
         )}
 
-        {entitlements.planType !== "firmplus" && (
+        {data.planType !== "firmplus" && (
           <Button 
             size="sm" 
             variant="outline" 
@@ -98,7 +107,7 @@ export function PlanUsageWidget() {
             data-testid="button-upgrade-plan"
           >
             <ArrowUpRight className="w-3 h-3 mr-1" />
-            {entitlements.billingInterval === "monthly" ? "Switch to Annual (Save 17%)" : "Upgrade Plan"}
+            {data.billingInterval === "monthly" ? "Switch to Annual (Save 17%)" : "Upgrade Plan"}
           </Button>
         )}
       </div>
@@ -106,8 +115,8 @@ export function PlanUsageWidget() {
       <UpgradeModal 
         open={showUpgrade} 
         onOpenChange={setShowUpgrade}
-        currentPlan={entitlements.planType}
-        currentInterval={entitlements.billingInterval}
+        currentPlan={data.planType}
+        currentInterval={data.billingInterval}
       />
     </>
   );

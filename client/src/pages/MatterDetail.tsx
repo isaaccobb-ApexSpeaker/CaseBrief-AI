@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useParams } from "wouter";
 import { matters, documents, timelineEvents, keyPeople, claims, missingDocs, tasks, templates } from "@/lib/mockData";
+import { transcriptData } from "@/lib/enhancedMockData";
 import AppLayout from "@/components/layout/AppLayout";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -8,24 +9,28 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { FileText, Download, Share2, Upload, Calendar, Users, AlertCircle, Search, Link as LinkIcon, ChevronRight, BrainCircuit, CheckSquare, Clock, History, FileWarning, ShieldCheck, ListTodo, Plus } from "lucide-react";
+import { FileText, Download, Share2, Upload, Calendar, Users, AlertCircle, Search, Link as LinkIcon, ChevronRight, BrainCircuit, CheckSquare, Clock, History, FileWarning, ShieldCheck, ListTodo, Plus, MessageSquare } from "lucide-react";
 import { ProcessingStatus } from "@/components/matter/ProcessingStatus";
 import { AnalysisView } from "@/components/matter/AnalysisView";
 import { VerifiedSummary } from "@/components/matter/VerifiedSummary";
 import { AuditLogView } from "@/components/matter/AuditLogView";
+import { TranscriptAnalysisView } from "@/components/matter/TranscriptAnalysisView";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, SheetDescription } from "@/components/ui/sheet";
 
 export default function MatterDetail() {
   const { id } = useParams();
   const matter = matters.find(m => m.id === id) || matters[0];
-  const template = templates[matter.templateId] || templates["family_law"]; // Default to family law if not found
+  const template = templates[matter.templateId] || templates["family_law"];
   const matterClaims = claims[matter.id] || [];
   const matterTasks = tasks[matter.id] || [];
   const matterMissingDocs = missingDocs[matter.id] || [];
 
   const [isProcessing, setIsProcessing] = useState(false);
   const [activeTab, setActiveTab] = useState("summary");
+  const [selectedDocId, setSelectedDocId] = useState<string | null>(null); // For Transcript View
+
   const { toast } = useToast();
 
   const handleUpload = () => {
@@ -39,13 +44,37 @@ export default function MatterDetail() {
       description: "New evidence processed. 2 contradictions found and timeline updated.",
       duration: 5000,
     });
-    setActiveTab("analysis"); // Auto switch to show new insights
+    setActiveTab("analysis");
+  };
+
+  const handleDocumentClick = (docId: string, type: string) => {
+    if (type === 'transcript') {
+        setSelectedDocId(docId);
+    } else {
+        toast({ title: "Preview", description: "Standard document viewer would open here." });
+    }
   };
 
   return (
     <AppLayout>
       <ProcessingStatus isProcessing={isProcessing} onComplete={handleProcessingComplete} />
       
+      {/* Transcript Analysis Slide-over */}
+      <Sheet open={!!selectedDocId} onOpenChange={(open) => !open && setSelectedDocId(null)}>
+        <SheetContent side="right" className="w-[800px] sm:w-[800px] p-0 border-l border-border bg-background">
+             <div className="h-full flex flex-col">
+                <SheetHeader className="p-6 border-b border-border">
+                    <SheetTitle className="font-serif text-2xl">Deposition Analysis</SheetTitle>
+                    <SheetDescription>Automated insights from witness testimony</SheetDescription>
+                </SheetHeader>
+                <div className="flex-1 bg-muted/5 p-6 overflow-y-auto">
+                    {selectedDocId && <TranscriptAnalysisView docId={selectedDocId} />}
+                </div>
+             </div>
+        </SheetContent>
+      </Sheet>
+
+
       <div className="space-y-6 h-[calc(100vh-8rem)] flex flex-col">
         {/* Header */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 shrink-0">
@@ -163,14 +192,18 @@ export default function MatterDetail() {
                       <ScrollArea className="h-full px-4 pb-4">
                         <div className="space-y-2">
                           {documents.map((doc) => (
-                            <div key={doc.id} className="flex items-center gap-3 p-3 rounded-md hover:bg-muted/50 cursor-pointer group transition-colors border border-transparent hover:border-border">
+                            <div 
+                                key={doc.id} 
+                                onClick={() => handleDocumentClick(doc.id, doc.type)}
+                                className="flex items-center gap-3 p-3 rounded-md hover:bg-muted/50 cursor-pointer group transition-colors border border-transparent hover:border-border"
+                            >
                               <div className={`w-8 h-8 rounded flex items-center justify-center shrink-0 ${
                                 doc.type === 'pleading' ? 'bg-blue-500/20 text-blue-500' :
                                 doc.type === 'financial_statement' ? 'bg-green-500/20 text-green-500' :
                                 doc.type === 'transcript' ? 'bg-purple-500/20 text-purple-500' :
                                 'bg-muted text-muted-foreground'
                               }`}>
-                                <FileText className="w-4 h-4" />
+                                {doc.type === 'transcript' ? <MessageSquare className="w-4 h-4" /> : <FileText className="w-4 h-4" />}
                               </div>
                               <div className="min-w-0">
                                 <p className="text-sm font-medium truncate group-hover:text-primary transition-colors">{doc.name}</p>
@@ -179,6 +212,9 @@ export default function MatterDetail() {
                                     <span>• {doc.uploadDate}</span>
                                 </div>
                               </div>
+                              {doc.type === 'transcript' && (
+                                  <Badge variant="outline" className="ml-auto text-[10px] h-5 border-purple-500/30 text-purple-500">Analyze</Badge>
+                              )}
                             </div>
                           ))}
                         </div>

@@ -8,6 +8,7 @@ import Dashboard from "@/pages/Dashboard";
 import MattersList from "@/pages/MattersList";
 import MatterDetail from "@/pages/MatterDetail";
 import Settings from "@/pages/Settings";
+import CitationDemo from "@/pages/CitationDemo";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -18,6 +19,7 @@ function Router() {
       <Route path="/matters" component={MattersList} />
       <Route path="/matter/:id" component={MatterDetail} />
       <Route path="/settings" component={Settings} />
+      <Route path="/citation-demo" component={CitationDemo} />
       <Route component={NotFound} />
     </Switch>
   );

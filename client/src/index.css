@@ -139,3 +139,17 @@
     @apply font-serif;
   }
 }
+
+/* Citation highlight animation */
+@keyframes pulse-highlight {
+  0%, 100% {
+    background-color: transparent;
+  }
+  50% {
+    background-color: hsl(var(--primary) / 0.1);
+  }
+}
+
+.animate-pulse-highlight {
+  animation: pulse-highlight 2s ease-in-out;
+}

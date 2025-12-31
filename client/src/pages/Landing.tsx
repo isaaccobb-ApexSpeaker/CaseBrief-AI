@@ -170,8 +170,10 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* Interactive Demo */}
-      <DemoSection />
+      {/* Features / Interactive Demo */}
+      <section id="features">
+        <DemoSection />
+      </section>
 
       {/* How It Works */}
       <section id="how-it-works" className="py-24 bg-background relative">

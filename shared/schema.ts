@@ -190,6 +190,72 @@ export const costTracking = pgTable("cost_tracking", {
   metadata: jsonb("metadata"),
 });
 
+// ======================
+// SECURITY TABLES
+// ======================
+
+// Organization security settings
+export const organizationSecuritySettings = pgTable("organization_security_settings", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  organizationId: varchar("organization_id").notNull().references(() => organizations.id, { onDelete: "cascade" }).unique(),
+  doNotTrainOnData: boolean("do_not_train_on_data").notNull().default(true),
+  enforceIpAllowlist: boolean("enforce_ip_allowlist").notNull().default(false),
+  sessionTimeoutMinutes: integer("session_timeout_minutes").notNull().default(480), // 8 hours
+  requireMfaForAdmins: boolean("require_mfa_for_admins").notNull().default(false),
+  maxConcurrentSessions: integer("max_concurrent_sessions").notNull().default(5),
+  downloadWatermark: boolean("download_watermark").notNull().default(false),
+  auditLogRetentionDays: integer("audit_log_retention_days").notNull().default(365),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  updatedBy: varchar("updated_by").references(() => users.id),
+});
+
+// Session logs for session management
+export const sessionLogs = pgTable("session_logs", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  organizationId: varchar("organization_id").references(() => organizations.id, { onDelete: "cascade" }),
+  sessionToken: text("session_token").notNull(), // Hashed session identifier
+  ipAddress: text("ip_address"),
+  userAgent: text("user_agent"),
+  location: text("location"), // Geo-located from IP
+  status: text("status").notNull().default("active"), // active, expired, revoked
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  lastActivityAt: timestamp("last_activity_at").defaultNow().notNull(),
+  expiresAt: timestamp("expires_at"),
+  revokedAt: timestamp("revoked_at"),
+  revokedBy: varchar("revoked_by").references(() => users.id),
+  revokeReason: text("revoke_reason"),
+});
+
+// Download logs for audit trail
+export const downloadLogs = pgTable("download_logs", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  organizationId: varchar("organization_id").notNull().references(() => organizations.id, { onDelete: "cascade" }),
+  documentId: varchar("document_id").references(() => documents.id, { onDelete: "set null" }),
+  matterId: varchar("matter_id").references(() => matters.id, { onDelete: "set null" }),
+  resourceType: text("resource_type").notNull(), // "document", "summary", "timeline", "export"
+  resourceName: text("resource_name").notNull(),
+  fileFormat: text("file_format"), // "pdf", "docx", "html", "csv"
+  fileSizeBytes: integer("file_size_bytes"),
+  ipAddress: text("ip_address"),
+  userAgent: text("user_agent"),
+  timestamp: timestamp("timestamp").defaultNow().notNull(),
+  metadata: jsonb("metadata"), // Additional context
+});
+
+// IP allowlist for organization access control
+export const ipAllowlist = pgTable("ip_allowlist", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  organizationId: varchar("organization_id").notNull().references(() => organizations.id, { onDelete: "cascade" }),
+  ipAddress: text("ip_address").notNull(), // Can be single IP or CIDR range
+  description: text("description"), // e.g., "Main Office", "VPN"
+  isActive: boolean("is_active").notNull().default(true),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  createdBy: varchar("created_by").references(() => users.id),
+  expiresAt: timestamp("expires_at"), // Optional expiration
+});
+
 // Relations
 export const organizationsRelations = relations(organizations, ({ many }) => ({
   members: many(organizationMembers),
@@ -297,6 +363,28 @@ export const insertCostTrackingSchema = createInsertSchema(costTracking).omit({
   timestamp: true,
 });
 
+// Security insert schemas
+export const insertOrganizationSecuritySettingsSchema = createInsertSchema(organizationSecuritySettings).omit({
+  id: true,
+  updatedAt: true,
+});
+
+export const insertSessionLogSchema = createInsertSchema(sessionLogs).omit({
+  id: true,
+  createdAt: true,
+  lastActivityAt: true,
+});
+
+export const insertDownloadLogSchema = createInsertSchema(downloadLogs).omit({
+  id: true,
+  timestamp: true,
+});
+
+export const insertIpAllowlistSchema = createInsertSchema(ipAllowlist).omit({
+  id: true,
+  createdAt: true,
+});
+
 // Types
 export type Organization = typeof organizations.$inferSelect;
 export type InsertOrganization = z.infer<typeof insertOrganizationSchema>;
@@ -335,3 +423,16 @@ export type InsertCache = z.infer<typeof insertCacheSchema>;
 
 export type CostTracking = typeof costTracking.$inferSelect;
 export type InsertCostTracking = z.infer<typeof insertCostTrackingSchema>;
+
+// Security types
+export type OrganizationSecuritySettings = typeof organizationSecuritySettings.$inferSelect;
+export type InsertOrganizationSecuritySettings = z.infer<typeof insertOrganizationSecuritySettingsSchema>;
+
+export type SessionLog = typeof sessionLogs.$inferSelect;
+export type InsertSessionLog = z.infer<typeof insertSessionLogSchema>;
+
+export type DownloadLog = typeof downloadLogs.$inferSelect;
+export type InsertDownloadLog = z.infer<typeof insertDownloadLogSchema>;
+
+export type IpAllowlistEntry = typeof ipAllowlist.$inferSelect;
+export type InsertIpAllowlistEntry = z.infer<typeof insertIpAllowlistSchema>;

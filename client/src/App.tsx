@@ -9,6 +9,7 @@ import MattersList from "@/pages/MattersList";
 import MatterDetail from "@/pages/MatterDetail";
 import Settings from "@/pages/Settings";
 import CitationDemo from "@/pages/CitationDemo";
+import Security from "@/pages/Security";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -20,6 +21,7 @@ function Router() {
       <Route path="/matter/:id" component={MatterDetail} />
       <Route path="/settings" component={Settings} />
       <Route path="/citation-demo" component={CitationDemo} />
+      <Route path="/security" component={Security} />
       <Route component={NotFound} />
     </Switch>
   );

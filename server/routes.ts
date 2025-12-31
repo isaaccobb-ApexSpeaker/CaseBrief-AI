@@ -8,6 +8,7 @@ import { db } from "./db";
 import { processingJobs } from "@shared/schema";
 import { eq } from "drizzle-orm";
 import connectorRoutes from "./connector-routes";
+import securityRoutes from "./security-routes";
 import {
   insertMatterSchema,
   insertDocumentSchema,
@@ -28,6 +29,9 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   
   // Wire up connector routes (integrations)
   app.use("/api/connectors", connectorRoutes);
+  
+  // Wire up security routes
+  app.use("/api/security", securityRoutes);
 
   // ======================
   // MATTER ROUTES

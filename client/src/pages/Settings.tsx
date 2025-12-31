@@ -9,6 +9,7 @@ import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { IntegrationsPanel } from "@/components/integrations/IntegrationsPanel";
+import { SecurityPanel } from "@/components/security/SecurityPanel";
 import { Shield, Database, Users, Plug, Cloud, HardDrive, Check, AlertCircle } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
@@ -107,51 +108,7 @@ export default function Settings() {
 
                 {/* Security Tab */}
                 <TabsContent value="security" className="space-y-6">
-                    <Card className="bg-card border-border">
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-2"><Shield className="w-5 h-5 text-primary" /> Data Retention & Compliance</CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-6">
-                            <div className="flex items-center justify-between">
-                                <div className="space-y-1">
-                                    <Label className="text-base">Data Retention Policy</Label>
-                                    <p className="text-sm text-muted-foreground">Automatically delete closed matters after a set period.</p>
-                                </div>
-                                <Select defaultValue="90">
-                                    <SelectTrigger className="w-[180px]">
-                                        <SelectValue />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="30">30 Days</SelectItem>
-                                        <SelectItem value="90">90 Days</SelectItem>
-                                        <SelectItem value="365">1 Year</SelectItem>
-                                        <SelectItem value="forever">Indefinite</SelectItem>
-                                    </SelectContent>
-                                </Select>
-                            </div>
-                            <Separator />
-                             <div className="flex items-center justify-between">
-                                <div className="space-y-1">
-                                    <Label className="text-base">Export All Data</Label>
-                                    <p className="text-sm text-muted-foreground">Download a complete archive of all matters and documents.</p>
-                                </div>
-                                <Button variant="outline" className="gap-2">
-                                    <HardDrive className="w-4 h-4" /> Request Archive
-                                </Button>
-                            </div>
-                            <Separator />
-                            <div className="p-4 bg-destructive/10 border border-destructive/20 rounded-lg flex items-center justify-between">
-                                <div className="flex items-center gap-3">
-                                    <AlertCircle className="w-5 h-5 text-destructive" />
-                                    <div>
-                                        <h5 className="font-bold text-destructive text-sm">Delete Workspace</h5>
-                                        <p className="text-xs text-destructive/80">Permanently remove all data and cancel subscription.</p>
-                                    </div>
-                                </div>
-                                <Button variant="destructive" size="sm">Delete</Button>
-                            </div>
-                        </CardContent>
-                    </Card>
+                    <SecurityPanel />
                 </TabsContent>
             </div>
         </Tabs>

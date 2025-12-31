@@ -8,9 +8,11 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { FileText, Download, Share2, Upload, Calendar, Users, AlertCircle, Search, Link as LinkIcon, ChevronRight, BrainCircuit, CheckSquare, Clock, History, FileWarning } from "lucide-react";
+import { FileText, Download, Share2, Upload, Calendar, Users, AlertCircle, Search, Link as LinkIcon, ChevronRight, BrainCircuit, CheckSquare, Clock, History, FileWarning, ShieldCheck } from "lucide-react";
 import { ProcessingStatus } from "@/components/matter/ProcessingStatus";
 import { AnalysisView } from "@/components/matter/AnalysisView";
+import { VerifiedSummary } from "@/components/matter/VerifiedSummary";
+import { AuditLogView } from "@/components/matter/AuditLogView";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 
@@ -52,8 +54,8 @@ export default function MatterDetail() {
                 <span>•</span>
                 <span className="flex items-center gap-1">
                     <History className="w-3 h-3" />
-                    Last updated: {new Date(matter.lastUpdated).toLocaleDateString()}
-                </span>
+                    Last updated: {new Date(matter.lastUpdated).toLocaleDateString()}</span
+                >
             </div>
           </div>
           <div className="flex gap-3">
@@ -84,6 +86,9 @@ export default function MatterDetail() {
                   <div className="flex items-center gap-3 p-3 border border-border rounded-lg bg-secondary/20">
                      <CheckSquare className="w-5 h-5 text-primary" />
                      <span className="text-sm">Evidence Map (Included)</span>
+                  </div>
+                  <div className="bg-yellow-500/10 p-3 rounded-lg border border-yellow-500/20 text-xs text-yellow-500">
+                    <strong>Disclaimer:</strong> This report is AI-generated and must be reviewed by an attorney before use in any legal proceeding.
                   </div>
                   <Button className="w-full bg-primary text-primary-foreground">Download PDF Packet</Button>
                 </div>
@@ -117,6 +122,9 @@ export default function MatterDetail() {
                 Actions
                 <Badge className="ml-1 h-5 w-5 rounded-full p-0 flex items-center justify-center bg-primary text-primary-foreground text-[10px]">{tasks.filter(t=>t.status==='Pending').length}</Badge>
               </TabsTrigger>
+               <TabsTrigger value="audit" className="h-full rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary px-4 font-medium transition-all flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4" /> Audit
+              </TabsTrigger>
             </TabsList>
           </div>
 
@@ -124,37 +132,18 @@ export default function MatterDetail() {
             {/* OVERVIEW TAB */}
             <TabsContent value="summary" className="h-full m-0 animate-in fade-in slide-in-from-bottom-2 duration-300">
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 h-full">
-                {/* Main Summary */}
+                {/* Main Summary - REPLACED WITH VERIFIED SUMMARY COMPONENT */}
                 <Card className="lg:col-span-2 border-border bg-card h-full flex flex-col shadow-sm">
                   <CardHeader>
-                    <CardTitle className="font-serif">Case Executive Summary</CardTitle>
-                    <CardDescription>Generated from {documents.length} documents</CardDescription>
+                    <CardTitle className="font-serif flex items-center justify-between">
+                        <span>Case Executive Summary</span>
+                        <Badge variant="secondary" className="bg-primary/10 text-primary border-primary/20">v1.2 (Verified)</Badge>
+                    </CardTitle>
+                    <CardDescription>Generated from {documents.length} documents • Last verified by System</CardDescription>
                   </CardHeader>
                   <CardContent className="flex-1 min-h-0 p-0">
                     <ScrollArea className="h-full px-6 pb-6">
-                      <div className="prose prose-invert prose-sm max-w-none text-muted-foreground">
-                        <p className="lead text-foreground text-lg mb-4">
-                          This case involves a dissolution of marriage between Sarah Smith (Petitioner) and John Smith (Respondent), filed in San Francisco Superior Court. Primary contested issues include child custody arrangements for two minor children and characterization of assets, specifically the family residence and a startup equity stake held by Respondent.
-                        </p>
-                        
-                        <div className="my-6 p-4 rounded-lg bg-yellow-500/10 border border-yellow-500/20">
-                            <h4 className="text-yellow-500 font-bold text-sm mb-2 flex items-center gap-2">
-                                <AlertCircle className="w-4 h-4" /> AI Insight
-                            </h4>
-                            <p className="text-sm text-yellow-500/90">
-                                Recent deposition analysis reveals a significant discrepancy in Respondent's declared income vs. bank deposits. See <strong>AI Analysis</strong> tab for details.
-                            </p>
-                        </div>
-
-                        <h3 className="text-foreground font-serif text-lg mt-6 mb-2">Background</h3>
-                        <p>
-                          Parties were married for 14 years. Separation occurred physically in March 2020, though financial entanglement continued until late 2024. Petitioner alleges Respondent has concealed assets in offshore accounts <Citation id="1" doc="Financial Affidavit" page="4" />.
-                        </p>
-                        <h3 className="text-foreground font-serif text-lg mt-6 mb-2">Procedural Status</h3>
-                        <p>
-                          Discovery is ongoing. Respondent's deposition was conducted on Dec 15, 2024, where inconsistencies regarding income were noted <Citation id="2" doc="Deposition Transcript" page="12-15" />. A Case Management Conference is scheduled for Jan 15, 2025.
-                        </p>
-                      </div>
+                      <VerifiedSummary />
                     </ScrollArea>
                   </CardContent>
                 </Card>
@@ -195,7 +184,7 @@ export default function MatterDetail() {
               </div>
             </TabsContent>
 
-            {/* AI ANALYSIS TAB (NEW) */}
+            {/* AI ANALYSIS TAB */}
             <TabsContent value="analysis" className="h-full m-0 animate-in fade-in slide-in-from-bottom-2 duration-300">
                 <AnalysisView />
             </TabsContent>
@@ -263,7 +252,7 @@ export default function MatterDetail() {
               </Card>
             </TabsContent>
 
-            {/* ACTIONS TAB (NEW) */}
+            {/* ACTIONS TAB */}
              <TabsContent value="actions" className="h-full m-0 animate-in fade-in slide-in-from-bottom-2 duration-300">
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 h-full">
                   <Card className="border-border bg-card">
@@ -318,19 +307,15 @@ export default function MatterDetail() {
                   </Card>
               </div>
             </TabsContent>
+            
+            {/* AUDIT LOG TAB (NEW) */}
+            <TabsContent value="audit" className="h-full m-0 animate-in fade-in slide-in-from-bottom-2 duration-300">
+               <AuditLogView />
+            </TabsContent>
 
           </div>
         </Tabs>
       </div>
     </AppLayout>
-  );
-}
-
-function Citation({ id, doc, page }: { id: string, doc: string, page: string }) {
-  return (
-    <span className="inline-flex items-center gap-1 mx-1 px-1.5 py-0.5 rounded bg-primary/10 text-primary text-[10px] font-bold uppercase tracking-wider cursor-pointer hover:bg-primary/20 transition-colors align-middle" title={`Source: ${doc}, p.${page}`}>
-      <span className="w-3 h-3 rounded-full bg-primary flex items-center justify-center text-[8px] text-primary-foreground">{id}</span>
-      {doc} p.{page}
-    </span>
   );
 }

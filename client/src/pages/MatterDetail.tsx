@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useParams } from "wouter";
-import { matters, documents, timelineEvents, keyPeople, claims, missingDocs, tasks } from "@/lib/mockData";
+import { matters, documents, timelineEvents, keyPeople, claims, missingDocs, tasks, templates } from "@/lib/mockData";
 import AppLayout from "@/components/layout/AppLayout";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { FileText, Download, Share2, Upload, Calendar, Users, AlertCircle, Search, Link as LinkIcon, ChevronRight, BrainCircuit, CheckSquare, Clock, History, FileWarning, ShieldCheck } from "lucide-react";
+import { FileText, Download, Share2, Upload, Calendar, Users, AlertCircle, Search, Link as LinkIcon, ChevronRight, BrainCircuit, CheckSquare, Clock, History, FileWarning, ShieldCheck, ListTodo, Plus } from "lucide-react";
 import { ProcessingStatus } from "@/components/matter/ProcessingStatus";
 import { AnalysisView } from "@/components/matter/AnalysisView";
 import { VerifiedSummary } from "@/components/matter/VerifiedSummary";
@@ -19,6 +19,11 @@ import { useToast } from "@/hooks/use-toast";
 export default function MatterDetail() {
   const { id } = useParams();
   const matter = matters.find(m => m.id === id) || matters[0];
+  const template = templates[matter.templateId] || templates["family_law"]; // Default to family law if not found
+  const matterClaims = claims[matter.id] || [];
+  const matterTasks = tasks[matter.id] || [];
+  const matterMissingDocs = missingDocs[matter.id] || [];
+
   const [isProcessing, setIsProcessing] = useState(false);
   const [activeTab, setActiveTab] = useState("summary");
   const { toast } = useToast();
@@ -48,14 +53,14 @@ export default function MatterDetail() {
             <div className="flex items-center gap-3 mb-1">
               <h1 className="font-serif text-3xl font-bold text-foreground">{matter.title}</h1>
               <Badge variant="outline" className="border-primary/50 text-primary">{matter.status}</Badge>
+               <Badge variant="secondary" className="bg-secondary text-muted-foreground border-transparent text-xs">{template.name} Template</Badge>
             </div>
             <div className="flex items-center gap-4 text-sm text-muted-foreground">
                 <span>{matter.client} vs. {matter.opposingParty}</span>
                 <span>•</span>
                 <span className="flex items-center gap-1">
                     <History className="w-3 h-3" />
-                    Last updated: {new Date(matter.lastUpdated).toLocaleDateString()}</span
-                >
+                    Last updated: {new Date(matter.lastUpdated).toLocaleDateString()}</span>
             </div>
           </div>
           <div className="flex gap-3">
@@ -120,7 +125,7 @@ export default function MatterDetail() {
               </TabsTrigger>
                <TabsTrigger value="actions" className="h-full rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary px-4 font-medium transition-all flex items-center gap-2">
                 Actions
-                <Badge className="ml-1 h-5 w-5 rounded-full p-0 flex items-center justify-center bg-primary text-primary-foreground text-[10px]">{tasks.filter(t=>t.status==='Pending').length}</Badge>
+                <Badge className="ml-1 h-5 w-5 rounded-full p-0 flex items-center justify-center bg-primary text-primary-foreground text-[10px]">{matterTasks.filter(t=>t.status==='Pending').length}</Badge>
               </TabsTrigger>
                <TabsTrigger value="audit" className="h-full rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary px-4 font-medium transition-all flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4" /> Audit
@@ -227,10 +232,11 @@ export default function MatterDetail() {
               <Card className="h-full border-border bg-card flex flex-col">
                 <CardHeader>
                   <CardTitle className="font-serif">Legal Claims & Issues</CardTitle>
+                  <CardDescription>Tracked against {template.name} standards</CardDescription>
                 </CardHeader>
                 <CardContent className="flex-1 min-h-0">
                    <div className="space-y-4">
-                      {claims.map((claim, i) => (
+                      {matterClaims.length > 0 ? matterClaims.map((claim, i) => (
                         <div key={i} className="p-4 rounded-lg border border-border bg-background/50 hover:border-primary/30 transition-all">
                            <div className="flex items-center justify-between mb-2">
                               <h4 className="text-lg font-semibold font-serif">{claim.title}</h4>
@@ -246,7 +252,23 @@ export default function MatterDetail() {
                               Reference: {claim.source}
                            </div>
                         </div>
-                      ))}
+                      )) : (
+                          <div className="text-center p-8 text-muted-foreground">
+                              No claims detected yet.
+                          </div>
+                      )}
+                      
+                      {/* Placeholder for Claims that might be relevant but not found */}
+                      <div className="mt-8 pt-4 border-t border-border/50">
+                        <h5 className="text-sm font-medium text-muted-foreground mb-4 uppercase tracking-wider">Potential {template.name} Issues to Explore</h5>
+                        <div className="flex flex-wrap gap-2">
+                            {template.defaultClaims.filter(c => !matterClaims.find(mc => mc.title === c)).map((claim, i) => (
+                                <Badge key={i} variant="outline" className="border-border text-muted-foreground border-dashed cursor-pointer hover:border-primary hover:text-primary transition-colors">
+                                    <Plus className="w-3 h-3 mr-1" /> {claim}
+                                </Badge>
+                            ))}
+                        </div>
+                      </div>
                    </div>
                 </CardContent>
               </Card>
@@ -258,13 +280,13 @@ export default function MatterDetail() {
                   <Card className="border-border bg-card">
                       <CardHeader>
                           <CardTitle className="font-serif flex items-center gap-2">
-                              <CheckSquare className="w-5 h-5 text-primary" />
-                              Recommended Actions
+                              <ListTodo className="w-5 h-5 text-primary" />
+                              Case Checklist
                           </CardTitle>
-                          <CardDescription>AI-generated tasks based on case status</CardDescription>
+                          <CardDescription>Recommended actions for {template.name}</CardDescription>
                       </CardHeader>
                       <CardContent className="space-y-4">
-                          {tasks.map(task => (
+                          {matterTasks.map(task => (
                               <div key={task.id} className="flex items-center justify-between p-3 rounded-md bg-secondary/30 border border-transparent hover:border-border transition-all group">
                                   <div className="flex items-center gap-3">
                                       <div className={`w-2 h-2 rounded-full ${task.priority === 'High' ? 'bg-red-500' : 'bg-yellow-500'}`} />
@@ -279,6 +301,19 @@ export default function MatterDetail() {
                                   <Button size="sm" variant="outline" className="h-8 text-xs">Mark Done</Button>
                               </div>
                           ))}
+                          
+                           {/* Template Default Checklist */}
+                           <div className="mt-6">
+                                <h5 className="text-xs font-semibold text-muted-foreground mb-3 uppercase tracking-wider">Standard Process Checklist</h5>
+                                <div className="space-y-2">
+                                    {template.checklist.map((item, i) => (
+                                        <div key={i} className="flex items-center gap-2 text-sm text-muted-foreground/70 p-2 hover:bg-muted/30 rounded cursor-pointer">
+                                            <div className="w-4 h-4 border border-muted-foreground/40 rounded flex items-center justify-center hover:border-primary"></div>
+                                            {item}
+                                        </div>
+                                    ))}
+                                </div>
+                           </div>
                       </CardContent>
                   </Card>
 
@@ -291,7 +326,7 @@ export default function MatterDetail() {
                           <CardDescription>Request these documents to complete your file</CardDescription>
                       </CardHeader>
                       <CardContent className="space-y-4">
-                           {missingDocs.map(doc => (
+                           {matterMissingDocs.map(doc => (
                                <div key={doc.id} className="p-3 rounded-md bg-yellow-500/5 border border-yellow-500/10 hover:border-yellow-500/30 transition-all">
                                    <div className="flex justify-between items-start mb-1">
                                        <h5 className="font-semibold text-sm">{doc.name}</h5>
@@ -303,12 +338,25 @@ export default function MatterDetail() {
                                    </Button>
                                </div>
                            ))}
+                           
+                           {/* Template Required Docs */}
+                           <div className="mt-6 pt-4 border-t border-border/50">
+                                <h5 className="text-xs font-semibold text-muted-foreground mb-3 uppercase tracking-wider">Standard {template.name} Requirements</h5>
+                                <div className="space-y-2">
+                                    {template.requiredDocs.map((item, i) => (
+                                        <div key={i} className="flex items-center gap-2 text-sm text-muted-foreground/50">
+                                            <div className="w-1.5 h-1.5 rounded-full bg-muted-foreground/30"></div>
+                                            {item}
+                                        </div>
+                                    ))}
+                                </div>
+                           </div>
                       </CardContent>
                   </Card>
               </div>
             </TabsContent>
             
-            {/* AUDIT LOG TAB (NEW) */}
+            {/* AUDIT LOG TAB */}
             <TabsContent value="audit" className="h-full m-0 animate-in fade-in slide-in-from-bottom-2 duration-300">
                <AuditLogView />
             </TabsContent>

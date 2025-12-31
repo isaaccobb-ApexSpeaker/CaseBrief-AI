@@ -1,7 +1,7 @@
 import { Plus, Scale, FileText, Clock, Users, MessageSquare, Search, AlertCircle, CheckCircle2, AlertTriangle, FileWarning, CheckSquare, Calendar as CalendarIcon } from "lucide-react";
 
 export type MatterStatus = "Active" | "Pending" | "Closed" | "Archived";
-export type MatterType = "Family Law" | "Civil Litigation" | "Criminal Defense" | "Probate";
+export type MatterType = "Family Law" | "Civil Litigation" | "Criminal Defense" | "Probate" | "Personal Injury" | "Employment Law";
 
 export interface Matter {
   id: string;
@@ -14,6 +14,8 @@ export interface Matter {
   lastUpdated: string;
   documentCount: number;
   versions: Version[];
+  // New fields for templates
+  templateId: string;
 }
 
 export interface Version {
@@ -26,11 +28,11 @@ export interface Version {
 export interface Document {
   id: string;
   name: string;
-  type: "pleading" | "order" | "financial_statement" | "police_report" | "transcript" | "email" | "other";
+  type: "pleading" | "order" | "financial_statement" | "police_report" | "transcript" | "email" | "medical_record" | "employment_contract" | "other";
   uploadDate: string;
   size: string;
   status: "Processed" | "Processing" | "Error";
-  entities?: number; // count of extracted entities
+  entities?: number;
 }
 
 export interface Entity {
@@ -66,6 +68,58 @@ export interface Task {
   assignedTo?: string;
 }
 
+export interface Claim {
+    title: string;
+    status: "Contested" | "Agreed" | "Pending" | "Resolved";
+    description: string;
+    source: string;
+}
+
+// Template Definitions
+export interface MatterTemplate {
+  id: string;
+  name: string;
+  description: string;
+  defaultClaims: string[]; // Potential claims to look for
+  checklist: string[]; // Default tasks
+  requiredDocs: string[]; // Docs to flag if missing
+}
+
+export const templates: Record<string, MatterTemplate> = {
+  "family_law": {
+    id: "family_law",
+    name: "Family Law",
+    description: "Divorce, custody, support, and asset division matters.",
+    defaultClaims: ["Child Custody", "Spousal Support", "Child Support", "Asset Characterization", "Domestic Violence"],
+    checklist: ["File Petition", "Serve Respondent", "Financial Disclosures (FL-150)", "Meet & Confer", "Settlement Proposal"],
+    requiredDocs: ["Marriage Certificate", "Tax Returns (3 Years)", "Pay Stubs", "Bank Statements"]
+  },
+  "personal_injury": {
+    id: "personal_injury",
+    name: "Personal Injury",
+    description: "Auto accidents, slip & fall, and medical malpractice.",
+    defaultClaims: ["Liability", "Medical Damages", "Lost Wages", "Pain & Suffering", "Loss of Consortium"],
+    checklist: ["Request Police Report", "Preservation Letter", "Request Medical Records", "Demand Letter", "File Complaint"],
+    requiredDocs: ["Police Report", "Medical Bills", "Incident Photos", "Witness Statements", "Insurance Policy"]
+  },
+  "criminal_defense": {
+    id: "criminal_defense",
+    name: "Criminal Defense",
+    description: "Felony and misdemeanor defense cases.",
+    defaultClaims: ["Probable Cause", "Miranda Violation", "Search & Seizure", "Alibi", "Self Defense"],
+    checklist: ["Arraignment", "Request Discovery", "Motion to Suppress", "Plea Negotiation", "Preliminary Hearing"],
+    requiredDocs: ["Police Report", "Arrest Warrant", "Body Cam Footage", "Lab Results", "Witness List"]
+  },
+  "employment_law": {
+    id: "employment_law",
+    name: "Employment Law",
+    description: "Wrongful termination, discrimination, and wage disputes.",
+    defaultClaims: ["Wrongful Termination", "Discrimination", "Harassment", "Wage & Hour", "Retaliation"],
+    checklist: ["EEOC Complaint", "Right to Sue Letter", "Preservation of Evidence", "Deposition of Manager", "Mediation"],
+    requiredDocs: ["Employment Contract", "Employee Handbook", "Termination Letter", "Performance Reviews", "Pay Stubs"]
+  }
+};
+
 export const matters: Matter[] = [
   {
     id: "M-2024-001",
@@ -74,6 +128,7 @@ export const matters: Matter[] = [
     opposingParty: "John Smith",
     jurisdiction: "San Francisco Superior Court",
     type: "Family Law",
+    templateId: "family_law",
     status: "Active",
     lastUpdated: "2024-12-30T10:00:00",
     documentCount: 12,
@@ -89,7 +144,8 @@ export const matters: Matter[] = [
     client: "Paul McCartney",
     opposingParty: "N/A",
     jurisdiction: "Liverpool Probate Registry",
-    type: "Probate",
+    type: "Probate", // Fallback to generic behavior if no template
+    templateId: "probate_generic",
     status: "Active",
     lastUpdated: "2024-12-28T14:30:00",
     documentCount: 45,
@@ -102,9 +158,50 @@ export const matters: Matter[] = [
     opposingParty: "MegaCorp Inc.",
     jurisdiction: "US District Court, Northern District of CA",
     type: "Civil Litigation",
+    templateId: "civil_generic",
     status: "Pending",
     lastUpdated: "2024-11-15T09:15:00",
     documentCount: 128,
+    versions: []
+  },
+  // New Matters for Templates
+  {
+    id: "M-2024-PI-01",
+    title: "Garcia v. Swift Transport",
+    client: "Maria Garcia",
+    opposingParty: "Swift Transport Co.",
+    jurisdiction: "Los Angeles Superior Court",
+    type: "Personal Injury",
+    templateId: "personal_injury",
+    status: "Active",
+    lastUpdated: "2025-01-02T09:00:00",
+    documentCount: 8,
+    versions: []
+  },
+  {
+    id: "M-2024-CR-05",
+    title: "People v. Johnson",
+    client: "Michael Johnson",
+    opposingParty: "State of New York",
+    jurisdiction: "New York County Criminal Court",
+    type: "Criminal Defense",
+    templateId: "criminal_defense",
+    status: "Active",
+    lastUpdated: "2025-01-03T11:00:00",
+    documentCount: 15,
+    versions: []
+  },
+    {
+    id: "M-2024-EMP-02",
+    title: "Chen v. TechGiant",
+    client: "David Chen",
+    opposingParty: "TechGiant Systems",
+    jurisdiction: "Santa Clara Superior Court",
+    type: "Employment Law",
+    templateId: "employment_law",
+    status: "Active",
+    lastUpdated: "2025-01-04T14:00:00",
+    documentCount: 22,
     versions: []
   },
 ];
@@ -115,6 +212,9 @@ export const documents: Document[] = [
   { id: "d3", name: "Deposition Transcript - John.docx", type: "transcript", uploadDate: "2024-12-15", size: "156 KB", status: "Processed", entities: 12 },
   { id: "d4", name: "Email Thread - Custody Negotiation.txt", type: "email", uploadDate: "2024-12-20", size: "12 KB", status: "Processed", entities: 4 },
   { id: "d5", name: "Property Appraisal.pdf", type: "other", uploadDate: "2024-12-29", size: "8.5 MB", status: "Processed", entities: 2 },
+  // PI Docs
+  { id: "d6", name: "Police Report #9921.pdf", type: "police_report", uploadDate: "2025-01-02", size: "3.1 MB", status: "Processed", entities: 6 },
+  { id: "d7", name: "Medical Records - ER.pdf", type: "medical_record", uploadDate: "2025-01-02", size: "15 MB", status: "Processing", entities: 0 },
 ];
 
 export const timelineEvents = [
@@ -132,11 +232,28 @@ export const keyPeople: Entity[] = [
   { id: "p5", name: "TechStart Inc.", role: "Respondent's Employer", type: "Organization", mentions: 8 },
 ];
 
-export const claims = [
-  { title: "Child Custody", status: "Contested", description: "Petitioner seeks sole physical custody; Respondent seeks 50/50.", source: "Initial Petition.pdf" },
-  { title: "Spousal Support", status: "Pending", description: "Petitioner requests $4,000/mo temporary support.", source: "FL-150.pdf" },
-  { title: "Family Residence", status: "Agreed", description: "Parties agree to sell the home and split equity.", source: "Settlement Offer.email" },
-];
+// Mock Claims per Template (Ideally these would be dynamically loaded based on matter ID)
+export const claims: Record<string, Claim[]> = {
+    "M-2024-001": [ // Family Law
+        { title: "Child Custody", status: "Contested", description: "Petitioner seeks sole physical custody; Respondent seeks 50/50.", source: "Initial Petition.pdf" },
+        { title: "Spousal Support", status: "Pending", description: "Petitioner requests $4,000/mo temporary support.", source: "FL-150.pdf" },
+        { title: "Family Residence", status: "Agreed", description: "Parties agree to sell the home and split equity.", source: "Settlement Offer.email" },
+    ],
+    "M-2024-PI-01": [ // Personal Injury
+        { title: "Liability", status: "Contested", description: "Defendant claims Plaintiff ran red light. Witness contradicts.", source: "Police Report.pdf" },
+        { title: "Medical Damages", status: "Pending", description: "Total medical bills to date: $45,000.", source: "Medical Billing Summary.xlsx" },
+        { title: "Lost Wages", status: "Resolved", description: "Employer confirmed 3 weeks missed work.", source: "Employment Verification.pdf" },
+    ],
+    "M-2024-CR-05": [ // Criminal
+        { title: "Probable Cause", status: "Contested", description: "Defense argues stop was pretextual without reasonable suspicion.", source: "Arrest Report.pdf" },
+        { title: "Miranda Rights", status: "Agreed", description: "Miranda warning given at 10:45 PM.", source: "Body Cam Transcript.docx" },
+    ],
+    "M-2024-EMP-02": [ // Employment
+        { title: "Wrongful Termination", status: "Contested", description: "Plaintiff alleges firing was due to whistleblowing.", source: "Complaint.pdf" },
+        { title: "Retaliation", status: "Pending", description: "Performance review dropped 2 days after HR report.", source: "Performance Review 2024.pdf" },
+    ]
+};
+
 
 export const contradictions: Contradiction[] = [
   { 
@@ -157,14 +274,37 @@ export const contradictions: Contradiction[] = [
   }
 ];
 
-export const missingDocs: MissingDoc[] = [
-  { id: "m1", name: "2023 Tax Returns (Respondent)", reason: "Required to verify income consistency with W2s.", priority: "High" },
-  { id: "m2", name: "Wells Fargo Savings #9921 Statements", reason: "Account mentioned in deposition but no statements produced.", priority: "High" },
-  { id: "m3", name: "Parenting Plan Proposal", reason: "Required before next mediation session.", priority: "Medium" },
-];
+export const missingDocs: Record<string, MissingDoc[]> = {
+    "M-2024-001": [
+        { id: "m1", name: "2023 Tax Returns (Respondent)", reason: "Required to verify income consistency with W2s.", priority: "High" },
+        { id: "m2", name: "Wells Fargo Savings #9921 Statements", reason: "Account mentioned in deposition but no statements produced.", priority: "High" },
+    ],
+    "M-2024-PI-01": [
+        { id: "m3", name: "Ambulance Report", reason: "Need to verify initial injury description.", priority: "High" },
+        { id: "m4", name: "Scene Photos", reason: "Police report mentions photos taken but not produced.", priority: "Medium" },
+    ],
+    "M-2024-CR-05": [
+        { id: "m5", name: "Lab Calibration Records", reason: "Breathalyzer maintenance logs needed.", priority: "High" },
+    ],
+     "M-2024-EMP-02": [
+        { id: "m6", name: "Employee Handbook 2024", reason: "Need specific policy on grievance reporting.", priority: "Medium" },
+    ]
+};
 
-export const tasks: Task[] = [
-  { id: "t1", title: "Request Production of Documents (Set 2)", dueDate: "2025-01-10", priority: "High", status: "Pending" },
-  { id: "t2", title: "Schedule Forensic Accountant Review", dueDate: "2025-01-15", priority: "Medium", status: "Pending" },
-  { id: "t3", title: "Draft Reply Declaration", dueDate: "2025-01-08", priority: "High", status: "Pending" },
-];
+
+export const tasks: Record<string, Task[]> = {
+  "M-2024-001": [
+    { id: "t1", title: "Request Production of Documents (Set 2)", dueDate: "2025-01-10", priority: "High", status: "Pending" },
+    { id: "t2", title: "Schedule Forensic Accountant Review", dueDate: "2025-01-15", priority: "Medium", status: "Pending" },
+  ],
+  "M-2024-PI-01": [
+    { id: "t3", title: "Send Preservation Letter to Trucking Co", dueDate: "2025-01-05", priority: "High", status: "Pending" },
+    { id: "t4", title: "Request Medical Records (Kaiser)", dueDate: "2025-01-08", priority: "High", status: "Pending" },
+  ],
+    "M-2024-CR-05": [
+    { id: "t5", title: "File Motion to Suppress", dueDate: "2025-01-12", priority: "High", status: "Pending" },
+  ],
+    "M-2024-EMP-02": [
+    { id: "t6", title: "Draft EEOC Complaint", dueDate: "2025-01-20", priority: "High", status: "Pending" },
+  ]
+};

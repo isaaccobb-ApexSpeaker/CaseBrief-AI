@@ -1,0 +1,59 @@
+Build a production-ready SaaS web app called “CaseBrief” (name can be changed later) for attorneys.
+It automatically turns case files into attorney-ready outputs with citations.
+
+TARGET USERS: litigation-heavy practices (Family Law, Civil Litigation, Personal Injury, Employment) but product supports any practice area.
+
+CORE WORKFLOW:
+	1.	Auth: signup/login, free trial, billing page
+	2.	Dashboard: matters list, status of processing jobs, time saved counter
+	3.	Matter: create matter, upload documents, auto-processing begins
+	4.	Outputs: executive summary, timeline, entities, issues, evidence map, deposition digest, contradiction flags, missing-doc checklist, attorney prep questions
+	5.	Viewer: every bullet has citations; citations open inline document viewer with highlight; export to PDF/DOCX
+
+CITATION + TRUST REQUIREMENTS:
+	•	Every generated claim must have at least one citation
+	•	Citation = (document_id, filename, page/section, excerpt, highlight offsets)
+	•	If the model produces a claim without evidence, block that claim and add it to a “Needs evidence / Needs review” list
+	•	Provide confidence indicator based on corroboration (multiple sources = higher)
+
+AUTOMATION REQUIREMENTS:
+	•	Background job queue for parsing, chunking, embedding, classification, output generation
+	•	Auto-detect doc type (pleading, order, police report, financial statement, transcript, email)
+	•	Extract entities (people, roles, orgs, children, addresses, dates, money)
+	•	Auto-generate timeline, flag contradictions, update outputs when new docs uploaded
+	•	Version outputs so the attorney can compare “v1 vs v2”
+
+DEMO MODE:
+	•	Provide a demo toggle with 3 pre-loaded fictional matters (Family, Employment, PI)
+	•	Demo includes sample docs and pre-generated outputs with citations
+	•	Add guided tour tooltips for first-time users
+
+TECH STACK:
+	•	Next.js (App Router) + Tailwind
+	•	Backend: Next API routes or Express
+	•	Postgres + Prisma
+	•	File storage: S3-compatible (or local dev storage)
+	•	Document parsing: PDF + DOCX + TXT
+	•	Embeddings store + retrieval pipeline (RAG) using chunk metadata to generate structured outputs with citations
+	•	Use a background worker for heavy processing
+
+SECURITY:
+	•	Tenant isolation (org/workspace per firm)
+	•	Encryption at rest + in transit
+	•	Audit logs: uploads, generations, exports, logins
+	•	Role-based access (Owner, Attorney, Paralegal, Read-only)
+	•	Data retention controls: delete matter, export matter, retention window
+
+UI/UX:
+	•	Premium legal aesthetic: dark navy gradient, gold/amber accents, serif hero typography, clean spacing
+	•	Landing page with: hero headline “Summarize case files in seconds, not hours”, How it works, features, security, pricing, FAQ, sticky CTA
+	•	In-app: crisp dashboard, matter progress indicators, citation viewer, export UI
+
+PRICING TIERS:
+	•	Starter: $149/mo, 10 active matters, unlimited uploads, standard processing
+	•	Pro: $299/mo, 50 active matters, advanced contradictions + depo digest + priority processing
+	•	Firm: $699/mo, unlimited matters, team collaboration, admin controls, audit logs, integrations-ready
+	•	Soft limits: don’t block work; prompt upgrade when thresholds exceeded
+
+OUTPUT:
+Generate complete runnable code, include environment variables, migrations, and a README with setup steps.

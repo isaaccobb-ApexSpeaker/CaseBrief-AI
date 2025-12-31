@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { LayoutDashboard, Briefcase, FileText, Settings, Bell, Search, LogOut, Menu, PieChart } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -13,9 +13,52 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { AskTheFile } from "@/components/matter/AskTheFile";
+import { useAuth } from "@/hooks/use-auth";
+import { useToast } from "@/hooks/use-toast";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
-  const [location] = useLocation();
+  const [location, setLocation] = useLocation();
+  const { user, isAuthenticated, isLoading, logout } = useAuth();
+  const { toast } = useToast();
+
+  // Redirect to landing if not authenticated
+  useEffect(() => {
+    if (!isLoading && !isAuthenticated) {
+      toast({
+        title: "Unauthorized",
+        description: "Please log in to continue.",
+        variant: "destructive",
+      });
+      setTimeout(() => {
+        window.location.href = "/api/login";
+      }, 500);
+    }
+  }, [isAuthenticated, isLoading, toast]);
+
+  // Show loading state
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="text-center">
+          <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-muted-foreground">Loading...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Don't render if not authenticated
+  if (!isAuthenticated || !user) {
+    return null;
+  }
+
+  const userInitials = user.firstName && user.lastName 
+    ? `${user.firstName[0]}${user.lastName[0]}` 
+    : user.email?.substring(0, 2).toUpperCase() || "U";
+
+  const userName = user.firstName && user.lastName
+    ? `${user.firstName} ${user.lastName}`
+    : user.email || "User";
 
   const navItems = [
     { label: "Dashboard", icon: LayoutDashboard, href: "/dashboard" },
@@ -74,15 +117,27 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
         <div className="bg-sidebar-accent/50 rounded-lg p-4">
           <div className="flex items-center gap-3 mb-3">
-            <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold text-xs">
-              JD
-            </div>
+            {user.profileImageUrl ? (
+              <Avatar className="w-8 h-8">
+                <AvatarImage src={user.profileImageUrl} />
+                <AvatarFallback>{userInitials}</AvatarFallback>
+              </Avatar>
+            ) : (
+              <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold text-xs">
+                {userInitials}
+              </div>
+            )}
             <div>
-              <p className="text-sm font-medium">John Doe</p>
-              <p className="text-xs text-muted-foreground">Attorney at Law</p>
+              <p className="text-sm font-medium">{userName}</p>
+              <p className="text-xs text-muted-foreground">{user.email || "Attorney"}</p>
             </div>
           </div>
-          <Button variant="outline" size="sm" className="w-full text-xs h-8 bg-background/50 border-sidebar-border hover:bg-sidebar-accent">
+          <Button 
+            variant="outline" 
+            size="sm" 
+            className="w-full text-xs h-8 bg-background/50 border-sidebar-border hover:bg-sidebar-accent"
+            onClick={() => window.location.href = "/api/logout"}
+          >
             <LogOut className="w-3 h-3 mr-2" /> Sign Out
           </Button>
         </div>

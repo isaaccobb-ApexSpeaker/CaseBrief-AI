@@ -1,11 +1,40 @@
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, CheckCircle, Shield, Zap, FileText, Database, Scale, Clock, ChevronDown, Lock, Check, Upload, BrainCircuit } from "lucide-react";
 import heroImage from "@assets/generated_images/abstract_legal_technology_digital_background_with_documents_and_nodes.png";
 import { DemoSection } from "@/components/landing/DemoSection";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { useAuth } from "@/hooks/use-auth";
+import { useEffect } from "react";
 
 export default function Landing() {
+  const { isAuthenticated, isLoading } = useAuth();
+  const [, setLocation] = useLocation();
+
+  // Redirect authenticated users to dashboard
+  useEffect(() => {
+    if (!isLoading && isAuthenticated) {
+      setLocation("/dashboard");
+    }
+  }, [isAuthenticated, isLoading, setLocation]);
+
+  // Show loading state while checking auth
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="text-center">
+          <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-muted-foreground">Loading...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Don't render landing page if authenticated (redirect is in progress)
+  if (isAuthenticated) {
+    return null;
+  }
+
   return (
     <div className="min-h-screen bg-background text-foreground overflow-x-hidden font-sans selection:bg-primary/30 selection:text-primary-foreground">
       {/* Sticky Navigation */}
@@ -26,14 +55,12 @@ export default function Landing() {
           </div>
           
           <div className="flex items-center gap-4">
-            <Link href="/signin">
-              <Button variant="ghost" className="text-muted-foreground hover:text-white font-medium">Log In</Button>
-            </Link>
-            <Link href="/dashboard">
-              <Button className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold px-6 shadow-[0_0_20px_rgba(234,179,8,0.2)] hover:shadow-[0_0_30px_rgba(234,179,8,0.4)] transition-all duration-300">
-                Start Free Trial
-              </Button>
-            </Link>
+            <Button variant="ghost" className="text-muted-foreground hover:text-white font-medium" onClick={() => window.location.href = "/api/login"}>
+              Log In
+            </Button>
+            <Button className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold px-6 shadow-[0_0_20px_rgba(234,179,8,0.2)] hover:shadow-[0_0_30px_rgba(234,179,8,0.4)] transition-all duration-300" onClick={() => window.location.href = "/api/login"}>
+              Start Free Trial
+            </Button>
           </div>
         </div>
       </nav>
@@ -73,11 +100,9 @@ export default function Landing() {
             </p>
             
             <div className="flex flex-col sm:flex-row items-center gap-5 animate-in fade-in slide-in-from-bottom-8 duration-700 delay-300">
-              <Link href="/dashboard">
-                <Button size="lg" className="h-16 px-10 text-lg bg-primary text-primary-foreground hover:bg-primary/90 font-bold shadow-[0_0_40px_rgba(234,179,8,0.3)] hover:shadow-[0_0_60px_rgba(234,179,8,0.5)] transition-all duration-300 w-full sm:w-auto">
-                  Start Free Trial <ArrowRight className="ml-2 w-5 h-5" />
-                </Button>
-              </Link>
+              <Button size="lg" className="h-16 px-10 text-lg bg-primary text-primary-foreground hover:bg-primary/90 font-bold shadow-[0_0_40px_rgba(234,179,8,0.3)] hover:shadow-[0_0_60px_rgba(234,179,8,0.5)] transition-all duration-300 w-full sm:w-auto" onClick={() => window.location.href = "/api/login"}>
+                Start Free Trial <ArrowRight className="ml-2 w-5 h-5" />
+              </Button>
               <Button size="lg" variant="outline" className="h-16 px-10 text-lg border-white/10 hover:bg-white/5 backdrop-blur-sm text-white w-full sm:w-auto">
                 Book a Demo
               </Button>

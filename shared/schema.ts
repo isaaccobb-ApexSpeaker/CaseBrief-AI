@@ -14,6 +14,8 @@ export const documentTypeEnum = pgEnum("document_type", ["pleading", "financial_
 export const taskPriorityEnum = pgEnum("task_priority", ["Low", "Medium", "High"]);
 export const taskStatusEnum = pgEnum("task_status", ["Pending", "In Progress", "Completed"]);
 export const userRoleEnum = pgEnum("user_role", ["Owner", "Attorney", "Paralegal", "Viewer"]);
+export const jobStatusEnum = pgEnum("job_status", ["queued", "processing", "completed", "failed", "retry", "dead_letter"]);
+export const jobTypeEnum = pgEnum("job_type", ["extract_text", "generate_summary", "extract_timeline", "detect_contradictions", "generate_embeddings"]);
 
 // Organizations table
 export const organizations = pgTable("organizations", {
@@ -131,6 +133,63 @@ export const auditLog = pgTable("audit_log", {
   timestamp: timestamp("timestamp").defaultNow().notNull(),
 });
 
+// Processing jobs table (for async job queue)
+export const processingJobs = pgTable("processing_jobs", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  documentId: varchar("document_id").notNull().references(() => documents.id, { onDelete: "cascade" }),
+  matterId: varchar("matter_id").notNull().references(() => matters.id, { onDelete: "cascade" }),
+  type: jobTypeEnum("type").notNull(),
+  status: jobStatusEnum("status").notNull().default("queued"),
+  progress: integer("progress").notNull().default(0), // 0-100
+  estimatedTimeRemaining: integer("estimated_time_remaining"), // seconds
+  result: jsonb("result"), // Stores the output when completed
+  error: text("error"),
+  retryCount: integer("retry_count").notNull().default(0),
+  maxRetries: integer("max_retries").notNull().default(3),
+  priority: integer("priority").notNull().default(5), // 1-10, higher = more urgent
+  startedAt: timestamp("started_at"),
+  completedAt: timestamp("completed_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  metadata: jsonb("metadata"), // Flexible field for job-specific data
+});
+
+// Document chunks table (for embeddings and RAG)
+export const documentChunks = pgTable("document_chunks", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  documentId: varchar("document_id").notNull().references(() => documents.id, { onDelete: "cascade" }),
+  chunkIndex: integer("chunk_index").notNull(),
+  content: text("content").notNull(),
+  contentHash: text("content_hash").notNull(), // For deduplication
+  pageNumber: integer("page_number"),
+  tokenCount: integer("token_count"),
+  embedding: text("embedding"), // JSON-stringified vector
+  metadata: jsonb("metadata"), // Page ranges, headers, etc.
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Cache table (for embeddings and API results)
+export const cache = pgTable("cache", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  key: text("key").notNull().unique(),
+  value: jsonb("value").notNull(),
+  expiresAt: timestamp("expires_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  metadata: jsonb("metadata"), // Track hit count, size, etc.
+});
+
+// Cost tracking table
+export const costTracking = pgTable("cost_tracking", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  organizationId: varchar("organization_id").notNull().references(() => organizations.id, { onDelete: "cascade" }),
+  documentId: varchar("document_id").references(() => documents.id, { onDelete: "set null" }),
+  operation: text("operation").notNull(), // "ocr", "embedding", "summary", "gpt4"
+  tokensUsed: integer("tokens_used"),
+  cost: integer("cost"), // in cents
+  savedBy: text("saved_by"), // "cache_hit", "deduplication", "skip_ocr"
+  timestamp: timestamp("timestamp").defaultNow().notNull(),
+  metadata: jsonb("metadata"),
+});
+
 // Relations
 export const organizationsRelations = relations(organizations, ({ many }) => ({
   members: many(organizationMembers),
@@ -216,6 +275,28 @@ export const insertSummaryBulletSchema = createInsertSchema(summaryBullets).omit
   createdAt: true,
 });
 
+export const insertProcessingJobSchema = createInsertSchema(processingJobs).omit({
+  id: true,
+  createdAt: true,
+  startedAt: true,
+  completedAt: true,
+});
+
+export const insertDocumentChunkSchema = createInsertSchema(documentChunks).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertCacheSchema = createInsertSchema(cache).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertCostTrackingSchema = createInsertSchema(costTracking).omit({
+  id: true,
+  timestamp: true,
+});
+
 // Types
 export type Organization = typeof organizations.$inferSelect;
 export type InsertOrganization = z.infer<typeof insertOrganizationSchema>;
@@ -242,3 +323,15 @@ export type SummaryBullet = typeof summaryBullets.$inferSelect;
 export type InsertSummaryBullet = z.infer<typeof insertSummaryBulletSchema>;
 
 export type AuditLog = typeof auditLog.$inferSelect;
+
+export type ProcessingJob = typeof processingJobs.$inferSelect;
+export type InsertProcessingJob = z.infer<typeof insertProcessingJobSchema>;
+
+export type DocumentChunk = typeof documentChunks.$inferSelect;
+export type InsertDocumentChunk = z.infer<typeof insertDocumentChunkSchema>;
+
+export type Cache = typeof cache.$inferSelect;
+export type InsertCache = z.infer<typeof insertCacheSchema>;
+
+export type CostTracking = typeof costTracking.$inferSelect;
+export type InsertCostTracking = z.infer<typeof insertCostTrackingSchema>;

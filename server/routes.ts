@@ -1,4 +1,4 @@
-import type { Express } from "express";
+import type { Express, Router } from "express";
 import type { Server } from "http";
 import { setupAuth, registerAuthRoutes, isAuthenticated } from "./replit_integrations/auth";
 import { registerObjectStorageRoutes } from "./replit_integrations/object_storage";
@@ -9,6 +9,7 @@ import { processingJobs } from "@shared/schema";
 import { eq } from "drizzle-orm";
 import connectorRoutes from "./connector-routes";
 import securityRoutes from "./security-routes";
+import { registerBillingRoutes } from "./billing-routes";
 import {
   insertMatterSchema,
   insertDocumentSchema,
@@ -32,6 +33,9 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   
   // Wire up security routes
   app.use("/api/security", securityRoutes);
+  
+  // Wire up billing routes
+  registerBillingRoutes(app as unknown as Router);
 
   // ======================
   // MATTER ROUTES

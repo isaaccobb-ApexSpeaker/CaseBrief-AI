@@ -1,5 +1,5 @@
 import { db } from "./db";
-import { eq, and, desc } from "drizzle-orm";
+import { eq, and, desc, count } from "drizzle-orm";
 import {
   organizations,
   organizationMembers,
@@ -24,6 +24,7 @@ import {
   type Organization,
   type InsertOrganization,
 } from "@shared/schema";
+import { getActiveMatterLimit, PlanType } from "@shared/plans";
 
 export interface IStorage {
   // Organization methods
@@ -135,19 +136,33 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createMatter(data: InsertMatter, userId: string): Promise<Matter> {
-    // Get user's organization
     const org = await this.getOrCreateOrganizationForUser(userId);
+    
+    const planType = (org.planType as PlanType) || "free";
+    const limit = getActiveMatterLimit(planType);
+    
+    const [countResult] = await db
+      .select({ count: count() })
+      .from(matters)
+      .where(and(
+        eq(matters.organizationId, org.id),
+        eq(matters.status, "Active")
+      ));
+    
+    const currentActiveCount = countResult?.count || 0;
+    const newMatterCount = currentActiveCount + 1;
+    const isOverLimit = limit !== Infinity && newMatterCount > limit;
     
     const [matter] = await db
       .insert(matters)
       .values({
         ...data,
         organizationId: org.id,
+        isOverLimit,
       })
       .returning();
     
-    // Log the action
-    await this.logAction(matter.id, userId, "Created matter", `Matter "${matter.title}" created`);
+    await this.logAction(matter.id, userId, "Created matter", `Matter "${matter.title}" created${isOverLimit ? " (over limit)" : ""}`);
     
     return matter;
   }

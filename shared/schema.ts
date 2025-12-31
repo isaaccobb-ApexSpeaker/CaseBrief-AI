@@ -16,12 +16,21 @@ export const taskStatusEnum = pgEnum("task_status", ["Pending", "In Progress", "
 export const userRoleEnum = pgEnum("user_role", ["Owner", "Attorney", "Paralegal", "Viewer"]);
 export const jobStatusEnum = pgEnum("job_status", ["queued", "processing", "completed", "failed", "retry", "dead_letter"]);
 export const jobTypeEnum = pgEnum("job_type", ["extract_text", "generate_summary", "extract_timeline", "detect_contradictions", "generate_embeddings"]);
+export const planTypeEnum = pgEnum("plan_type", ["free", "solo", "firm", "firmplus"]);
+export const billingIntervalEnum = pgEnum("billing_interval", ["monthly", "annual"]);
 
 // Organizations table
 export const organizations = pgTable("organizations", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   name: text("name").notNull(),
   practiceAreas: text("practice_areas").array(),
+  planType: planTypeEnum("plan_type").notNull().default("free"),
+  billingInterval: billingIntervalEnum("billing_interval"),
+  stripeCustomerId: text("stripe_customer_id"),
+  stripeSubscriptionId: text("stripe_subscription_id"),
+  subscriptionStatus: text("subscription_status"),
+  trialEndsAt: timestamp("trial_ends_at"),
+  currentPeriodEnd: timestamp("current_period_end"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
@@ -44,8 +53,9 @@ export const matters = pgTable("matters", {
   opposingParty: text("opposing_party"),
   status: matterStatusEnum("status").notNull().default("Active"),
   practiceArea: practiceAreaEnum("practice_area").notNull(),
-  templateId: text("template_id").notNull(), // Links to frontend template
+  templateId: text("template_id").notNull(),
   summary: text("summary"),
+  isOverLimit: boolean("is_over_limit").notNull().default(false),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });

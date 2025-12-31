@@ -60,6 +60,15 @@ Preferred communication style: Simple, everyday language.
 - `REPL_ID` - Replit deployment identifier (auto-set in Replit)
 - `ISSUER_URL` - OIDC issuer URL (defaults to `https://replit.com/oidc`)
 
+### Billing Environment Variables (Optional - for Stripe integration)
+- `STRIPE_SECRET_KEY` - Stripe secret API key (starts with sk_)
+- `STRIPE_WEBHOOK_SECRET` - Stripe webhook signing secret (starts with whsec_)
+
+### Email Environment Variables (Optional - for email automation)
+- `EMAIL_PROVIDER` - Email provider: "sendgrid" or "resend"
+- `SENDGRID_API_KEY` - SendGrid API key (if using SendGrid)
+- `RESEND_API_KEY` - Resend API key (if using Resend)
+
 ### Key NPM Dependencies
 - **AI/ML**: OpenAI SDK, Google Generative AI
 - **Database**: `drizzle-orm`, `pg`, `connect-pg-simple`

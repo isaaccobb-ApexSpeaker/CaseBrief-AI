@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, Briefcase, FileText, Settings, Bell, Search, LogOut, Menu, PieChart } from "lucide-react";
+import { LayoutDashboard, Briefcase, FileText, Settings, Bell, Search, LogOut, Menu } from "lucide-react";
 import logoImage from "@/assets/logo.png";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -16,6 +16,7 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { AskTheFile } from "@/components/matter/AskTheFile";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
+import { PlanUsageWidget } from "@/components/billing/PlanUsageWidget";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const [location, setLocation] = useLocation();
@@ -99,19 +100,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       </nav>
 
       <div className="p-4 border-t border-sidebar-border/50 space-y-4">
-        {/* Usage Stats Mini Widget */}
-        <div className="bg-background/20 rounded-lg p-3 text-xs space-y-2">
-            <div className="flex justify-between items-center text-muted-foreground">
-                <span className="flex items-center gap-1"><PieChart className="w-3 h-3" /> Usage</span>
-                <span>485/1000 pgs</span>
-            </div>
-            <div className="w-full h-1.5 bg-background/40 rounded-full overflow-hidden">
-                <div className="h-full bg-primary w-[48%]" />
-            </div>
-            <div className="text-primary font-bold cursor-pointer hover:underline">
-                Upgrade to Firm &rarr;
-            </div>
-        </div>
+        <PlanUsageWidget />
 
         <div className="bg-sidebar-accent/50 rounded-lg p-4">
           <div className="flex items-center gap-3 mb-3">

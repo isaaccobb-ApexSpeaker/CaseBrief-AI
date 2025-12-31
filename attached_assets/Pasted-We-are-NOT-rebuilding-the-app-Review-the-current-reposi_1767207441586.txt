@@ -1,0 +1,84 @@
+We are NOT rebuilding the app. Review the current repository and implement an automated pricing + upgrade matrix using the existing stack and billing approach.
+
+GOAL
+- Keep the current public monthly prices: Solo = $199/mo, Firm = $499/mo.
+- Add Annual plans that are the default recommendation (2 months free equivalent):
+  - Solo Annual = $1,990/year
+  - Firm Annual = $4,990/year
+- Add a higher plan for scaling revenue without demos:
+  - Firm Plus Annual = $15,000/year (sold via self-serve checkout, not a demo)
+- Implement soft limits and automated upgrade prompts (no blocking core workflows).
+
+REQUIREMENTS
+1) Pricing Page
+- Add Monthly/Annual toggle with Annual selected by default.
+- Show savings: “Save 2 months” (or “~17%”) when Annual is selected.
+- Add a small line under cards: “Firm-wide and volume plans available.”
+- Include a “Compare plans” modal/table (features + limits).
+
+2) Plans + Limits (use “Active Matters” as primary limiter)
+- Solo Monthly/Annual:
+  - 10 active matters
+  - Unlimited uploads per matter
+  - Standard processing
+- Firm Monthly/Annual:
+  - 50 active matters
+  - Team seats supported (if seats exist, include up to 5 seats; otherwise omit seat counts)
+  - Priority processing
+  - Contradiction flags + Deposition digest enabled
+- Firm Plus Annual:
+  - Unlimited active matters
+  - Unlimited seats (or “custom seats” if seats feature not implemented)
+  - Priority processing
+  - Advanced exports (Attorney-Ready Packet)
+  - Audit logs + retention controls enabled
+
+3) Soft Limits + Automated Upgrade (no human interaction)
+- Do not block uploads or work. If a user exceeds their active matter limit:
+  - Allow creation but mark extra matters as “Over limit”
+  - Lock generation/export for over-limit matters until upgrade OR matter archived
+  - Show an upgrade banner + modal explaining the value and offering 1-click upgrade
+- Add a “Plan Usage” widget:
+  - active matters used / limit
+  - processing priority indicator
+  - CTA: Upgrade or Switch to Annual
+
+4) Checkout / Billing
+- If billing is already implemented (Stripe or similar), add products/prices for:
+  - solo_monthly_199
+  - solo_annual_1990
+  - firm_monthly_499
+  - firm_annual_4990
+  - firmplus_annual_15000
+- If billing is not yet implemented, implement a minimal Stripe Checkout:
+  - hosted checkout session
+  - webhook to activate plan
+  - customer portal link for cancellations/upgrades
+- Support upgrade paths:
+  - Monthly -> Annual (same tier)
+  - Solo -> Firm
+  - Firm -> Firm Plus Annual
+- Proration: use Stripe defaults; if not available, implement “upgrade effective immediately, credit applied by Stripe”.
+
+5) Account Model + Entitlements
+- Add a clear entitlements layer:
+  - plan_type
+  - billing_interval
+  - active_matter_limit
+  - features: depo_digest, contradiction_flags, attorney_packet_export, audit_logs, retention_controls, priority_processing
+- Gate features ONLY via entitlements, not hard-coded checks.
+
+6) Email Automation (no face-to-face)
+- Add automated lifecycle emails (transactional style):
+  - Trial start: “How to get value in 10 minutes”
+  - Day 2: “Citations & verification”
+  - Day 5: “Attorney-Ready Packet export”
+  - Over-limit: “You’ve outgrown your plan — upgrade in 1 click”
+  - Annual nudge: “Save 2 months with annual”
+- If email provider isn’t set up, scaffold using a provider-agnostic service with environment variables and log-to-console in dev.
+
+DELIVERABLES
+- Before coding, print a short plan and list the exact files you will change.
+- Then implement the above.
+- Update README with env vars and setup steps.
+- Ensure no breaking changes to existing auth, uploads, or summarization.

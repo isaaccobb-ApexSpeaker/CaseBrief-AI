@@ -8,11 +8,15 @@ import { DemoSection } from "@/components/landing/DemoSection";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { useAuth } from "@/hooks/use-auth";
 import { useEffect, useState, useRef } from "react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Switch } from "@/components/ui/switch";
+import { PLANS, PLAN_COMPARISON_FEATURES, getAnnualSavings, PlanType } from "@shared/plans";
 
 export default function Landing() {
   const { isAuthenticated, isLoading } = useAuth();
   const [, setLocation] = useLocation();
   const [isMuted, setIsMuted] = useState(true);
+  const [isAnnual, setIsAnnual] = useState(true);
   const videoRef = useRef<HTMLVideoElement>(null);
 
   // Redirect authenticated users to dashboard
@@ -283,53 +287,172 @@ export default function Landing() {
       {/* Pricing */}
       <section id="pricing" className="py-24 bg-background">
         <div className="container mx-auto px-6">
-          <div className="text-center mb-16">
+          <div className="text-center mb-8">
             <h2 className="font-serif text-4xl font-bold mb-4 text-white">Simple, transparent pricing</h2>
             <p className="text-muted-foreground text-lg">Pass through costs to your clients as a research expense.</p>
           </div>
 
+          <div className="flex items-center justify-center gap-4 mb-12">
+            <span className={`text-sm font-medium ${!isAnnual ? 'text-white' : 'text-muted-foreground'}`}>Monthly</span>
+            <Switch 
+              checked={isAnnual} 
+              onCheckedChange={setIsAnnual}
+              data-testid="switch-billing-interval"
+            />
+            <span className={`text-sm font-medium ${isAnnual ? 'text-white' : 'text-muted-foreground'}`}>Annual</span>
+            {isAnnual && (
+              <span className="bg-green-500/20 text-green-400 text-xs font-bold px-2 py-1 rounded-full">Save 2 months</span>
+            )}
+          </div>
+
           <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-            {/* Starter */}
-            <div className="p-8 rounded-2xl bg-card border border-white/5 hover:border-white/10 transition-colors">
-              <h3 className="font-serif text-xl font-bold text-white mb-2">Solo Practice</h3>
-              <div className="text-3xl font-bold text-white mb-6">$199<span className="text-base font-normal text-muted-foreground">/mo</span></div>
-              <p className="text-muted-foreground text-sm mb-8">Perfect for solo attorneys handling family law or small civil matters.</p>
-              <Button variant="outline" className="w-full mb-8 border-white/10 hover:bg-white/5">Start Free Trial</Button>
+            {/* Solo */}
+            <div className="p-8 rounded-2xl bg-card border border-white/5 hover:border-white/10 transition-colors" data-testid="card-plan-solo">
+              <h3 className="font-serif text-xl font-bold text-white mb-2">Solo</h3>
+              <div className="text-3xl font-bold text-white mb-2">
+                {isAnnual ? (
+                  <>${(PLANS.solo.pricing.annual! / 12).toFixed(0)}<span className="text-base font-normal text-muted-foreground">/mo</span></>
+                ) : (
+                  <>${PLANS.solo.pricing.monthly}<span className="text-base font-normal text-muted-foreground">/mo</span></>
+                )}
+              </div>
+              {isAnnual && (
+                <p className="text-green-400 text-xs mb-4">Billed ${PLANS.solo.pricing.annual?.toLocaleString()}/year (save ${getAnnualSavings("solo").toLocaleString()})</p>
+              )}
+              <p className="text-muted-foreground text-sm mb-8">{PLANS.solo.description}</p>
+              <Button variant="outline" className="w-full mb-8 border-white/10 hover:bg-white/5" onClick={() => window.location.href = "/api/login"} data-testid="button-start-solo">Start Free Trial</Button>
               <ul className="space-y-4 text-sm text-muted-foreground">
-                <li className="flex gap-3"><Check className="w-4 h-4 text-primary" /> 5 Active Matters</li>
-                <li className="flex gap-3"><Check className="w-4 h-4 text-primary" /> 1,000 Pages / mo</li>
-                <li className="flex gap-3"><Check className="w-4 h-4 text-primary" /> Standard Support</li>
+                <li className="flex gap-3"><Check className="w-4 h-4 text-primary" /> {PLANS.solo.activeMatterLimit} Active Matters</li>
+                <li className="flex gap-3"><Check className="w-4 h-4 text-primary" /> Unlimited uploads per matter</li>
+                <li className="flex gap-3"><Check className="w-4 h-4 text-primary" /> Standard processing</li>
+                <li className="flex gap-3"><Check className="w-4 h-4 text-primary" /> Email support</li>
               </ul>
             </div>
 
-            {/* Pro (Highlighted) */}
-            <div className="p-8 rounded-2xl bg-card border border-primary/50 relative shadow-2xl scale-105 z-10">
+            {/* Firm (Highlighted) */}
+            <div className="p-8 rounded-2xl bg-card border border-primary/50 relative shadow-2xl scale-105 z-10" data-testid="card-plan-firm">
               <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-primary text-primary-foreground text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Most Popular</div>
-              <h3 className="font-serif text-xl font-bold text-white mb-2">Small Firm</h3>
-              <div className="text-3xl font-bold text-white mb-6">$499<span className="text-base font-normal text-muted-foreground">/mo</span></div>
-              <p className="text-muted-foreground text-sm mb-8">For boutique firms needing advanced collaboration and higher volume.</p>
-              <Button className="w-full mb-8 bg-primary text-primary-foreground hover:bg-primary/90 font-bold shadow-lg">Start Free Trial</Button>
+              <h3 className="font-serif text-xl font-bold text-white mb-2">Firm</h3>
+              <div className="text-3xl font-bold text-white mb-2">
+                {isAnnual ? (
+                  <>${(PLANS.firm.pricing.annual! / 12).toFixed(0)}<span className="text-base font-normal text-muted-foreground">/mo</span></>
+                ) : (
+                  <>${PLANS.firm.pricing.monthly}<span className="text-base font-normal text-muted-foreground">/mo</span></>
+                )}
+              </div>
+              {isAnnual && (
+                <p className="text-green-400 text-xs mb-4">Billed ${PLANS.firm.pricing.annual?.toLocaleString()}/year (save ${getAnnualSavings("firm").toLocaleString()})</p>
+              )}
+              <p className="text-muted-foreground text-sm mb-8">{PLANS.firm.description}</p>
+              <Button className="w-full mb-8 bg-primary text-primary-foreground hover:bg-primary/90 font-bold shadow-lg" onClick={() => window.location.href = "/api/login"} data-testid="button-start-firm">Start Free Trial</Button>
               <ul className="space-y-4 text-sm text-white/80">
-                <li className="flex gap-3"><Check className="w-4 h-4 text-primary" /> 20 Active Matters</li>
-                <li className="flex gap-3"><Check className="w-4 h-4 text-primary" /> 10,000 Pages / mo</li>
-                <li className="flex gap-3"><Check className="w-4 h-4 text-primary" /> Deposition Analysis</li>
-                <li className="flex gap-3"><Check className="w-4 h-4 text-primary" /> Priority Support</li>
+                <li className="flex gap-3"><Check className="w-4 h-4 text-primary" /> {PLANS.firm.activeMatterLimit} Active Matters</li>
+                <li className="flex gap-3"><Check className="w-4 h-4 text-primary" /> Up to {PLANS.firm.features.teamSeats} team seats</li>
+                <li className="flex gap-3"><Check className="w-4 h-4 text-primary" /> Priority processing</li>
+                <li className="flex gap-3"><Check className="w-4 h-4 text-primary" /> Contradiction flags</li>
+                <li className="flex gap-3"><Check className="w-4 h-4 text-primary" /> Deposition digest</li>
               </ul>
             </div>
 
-            {/* Enterprise */}
-            <div className="p-8 rounded-2xl bg-card border border-white/5 hover:border-white/10 transition-colors">
-              <h3 className="font-serif text-xl font-bold text-white mb-2">Enterprise</h3>
-              <div className="text-3xl font-bold text-white mb-6">Custom</div>
-              <p className="text-muted-foreground text-sm mb-8">For large firms requiring SSO, custom integrations, and dedicated account managers.</p>
-              <Button variant="outline" className="w-full mb-8 border-white/10 hover:bg-white/5">Contact Sales</Button>
+            {/* Firm Plus */}
+            <div className="p-8 rounded-2xl bg-card border border-white/5 hover:border-white/10 transition-colors" data-testid="card-plan-firmplus">
+              <h3 className="font-serif text-xl font-bold text-white mb-2">Firm Plus</h3>
+              <div className="text-3xl font-bold text-white mb-2">
+                ${(PLANS.firmplus.pricing.annual! / 12).toFixed(0)}<span className="text-base font-normal text-muted-foreground">/mo</span>
+              </div>
+              <p className="text-muted-foreground text-xs mb-4">Billed ${PLANS.firmplus.pricing.annual?.toLocaleString()}/year (annual only)</p>
+              <p className="text-muted-foreground text-sm mb-8">{PLANS.firmplus.description}</p>
+              <Button variant="outline" className="w-full mb-8 border-white/10 hover:bg-white/5" onClick={() => window.location.href = "/api/login"} data-testid="button-start-firmplus">Start Free Trial</Button>
               <ul className="space-y-4 text-sm text-muted-foreground">
-                <li className="flex gap-3"><Check className="w-4 h-4 text-primary" /> Unlimited Matters</li>
-                <li className="flex gap-3"><Check className="w-4 h-4 text-primary" /> Custom Retention Policies</li>
-                <li className="flex gap-3"><Check className="w-4 h-4 text-primary" /> SSO & API Access</li>
-                <li className="flex gap-3"><Check className="w-4 h-4 text-primary" /> White Labeling</li>
+                <li className="flex gap-3"><Check className="w-4 h-4 text-primary" /> Unlimited active matters</li>
+                <li className="flex gap-3"><Check className="w-4 h-4 text-primary" /> Unlimited team seats</li>
+                <li className="flex gap-3"><Check className="w-4 h-4 text-primary" /> Attorney-Ready Packet export</li>
+                <li className="flex gap-3"><Check className="w-4 h-4 text-primary" /> Audit logs & retention controls</li>
+                <li className="flex gap-3"><Check className="w-4 h-4 text-primary" /> Priority processing</li>
               </ul>
             </div>
+          </div>
+
+          <div className="text-center mt-8">
+            <p className="text-muted-foreground text-sm mb-4">Firm-wide and volume plans available.</p>
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button variant="link" className="text-primary hover:text-primary/80" data-testid="button-compare-plans">Compare all plans</Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+                <DialogHeader>
+                  <DialogTitle className="text-xl font-serif">Compare Plans</DialogTitle>
+                </DialogHeader>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="border-b border-white/10">
+                        <th className="text-left py-4 px-2 font-medium text-muted-foreground">Feature</th>
+                        <th className="text-center py-4 px-2 font-medium">Solo</th>
+                        <th className="text-center py-4 px-2 font-medium text-primary">Firm</th>
+                        <th className="text-center py-4 px-2 font-medium">Firm Plus</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr className="border-b border-white/5">
+                        <td className="py-3 px-2 text-muted-foreground">Price (Annual)</td>
+                        <td className="py-3 px-2 text-center">${PLANS.solo.pricing.annual?.toLocaleString()}/yr</td>
+                        <td className="py-3 px-2 text-center text-primary">${PLANS.firm.pricing.annual?.toLocaleString()}/yr</td>
+                        <td className="py-3 px-2 text-center">${PLANS.firmplus.pricing.annual?.toLocaleString()}/yr</td>
+                      </tr>
+                      <tr className="border-b border-white/5">
+                        <td className="py-3 px-2 text-muted-foreground">Active Matters</td>
+                        <td className="py-3 px-2 text-center">{PLANS.solo.activeMatterLimit}</td>
+                        <td className="py-3 px-2 text-center text-primary">{PLANS.firm.activeMatterLimit}</td>
+                        <td className="py-3 px-2 text-center">Unlimited</td>
+                      </tr>
+                      <tr className="border-b border-white/5">
+                        <td className="py-3 px-2 text-muted-foreground">Team Seats</td>
+                        <td className="py-3 px-2 text-center">{PLANS.solo.features.teamSeats}</td>
+                        <td className="py-3 px-2 text-center text-primary">{PLANS.firm.features.teamSeats}</td>
+                        <td className="py-3 px-2 text-center">Unlimited</td>
+                      </tr>
+                      <tr className="border-b border-white/5">
+                        <td className="py-3 px-2 text-muted-foreground">Priority Processing</td>
+                        <td className="py-3 px-2 text-center text-muted-foreground">-</td>
+                        <td className="py-3 px-2 text-center"><Check className="w-4 h-4 text-primary mx-auto" /></td>
+                        <td className="py-3 px-2 text-center"><Check className="w-4 h-4 text-primary mx-auto" /></td>
+                      </tr>
+                      <tr className="border-b border-white/5">
+                        <td className="py-3 px-2 text-muted-foreground">Contradiction Flags</td>
+                        <td className="py-3 px-2 text-center text-muted-foreground">-</td>
+                        <td className="py-3 px-2 text-center"><Check className="w-4 h-4 text-primary mx-auto" /></td>
+                        <td className="py-3 px-2 text-center"><Check className="w-4 h-4 text-primary mx-auto" /></td>
+                      </tr>
+                      <tr className="border-b border-white/5">
+                        <td className="py-3 px-2 text-muted-foreground">Deposition Digest</td>
+                        <td className="py-3 px-2 text-center text-muted-foreground">-</td>
+                        <td className="py-3 px-2 text-center"><Check className="w-4 h-4 text-primary mx-auto" /></td>
+                        <td className="py-3 px-2 text-center"><Check className="w-4 h-4 text-primary mx-auto" /></td>
+                      </tr>
+                      <tr className="border-b border-white/5">
+                        <td className="py-3 px-2 text-muted-foreground">Attorney-Ready Packet</td>
+                        <td className="py-3 px-2 text-center text-muted-foreground">-</td>
+                        <td className="py-3 px-2 text-center text-muted-foreground">-</td>
+                        <td className="py-3 px-2 text-center"><Check className="w-4 h-4 text-primary mx-auto" /></td>
+                      </tr>
+                      <tr className="border-b border-white/5">
+                        <td className="py-3 px-2 text-muted-foreground">Audit Logs</td>
+                        <td className="py-3 px-2 text-center text-muted-foreground">-</td>
+                        <td className="py-3 px-2 text-center text-muted-foreground">-</td>
+                        <td className="py-3 px-2 text-center"><Check className="w-4 h-4 text-primary mx-auto" /></td>
+                      </tr>
+                      <tr className="border-b border-white/5">
+                        <td className="py-3 px-2 text-muted-foreground">Retention Controls</td>
+                        <td className="py-3 px-2 text-center text-muted-foreground">-</td>
+                        <td className="py-3 px-2 text-center text-muted-foreground">-</td>
+                        <td className="py-3 px-2 text-center"><Check className="w-4 h-4 text-primary mx-auto" /></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </DialogContent>
+            </Dialog>
           </div>
         </div>
       </section>

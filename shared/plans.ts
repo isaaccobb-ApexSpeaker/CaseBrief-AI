@@ -70,8 +70,8 @@ export const PLANS: Record<PlanType, PlanConfig> = {
       annual: 1990,
     },
     stripePriceIds: {
-      monthly: "price_solo_monthly_199",
-      annual: "price_solo_annual_1990",
+      monthly: "price_1SkUuoGhBkqR5CfHfiZSTBCo",
+      annual: "price_1SkUuoGhBkqR5CfHmZBcLZiE",
     },
   },
   firm: {
@@ -93,8 +93,8 @@ export const PLANS: Record<PlanType, PlanConfig> = {
       annual: 4990,
     },
     stripePriceIds: {
-      monthly: "price_firm_monthly_499",
-      annual: "price_firm_annual_4990",
+      monthly: "price_1SkUupGhBkqR5CfHb79cBY5E",
+      annual: "price_1SkUupGhBkqR5CfHgcabCN1m",
     },
   },
   firmplus: {
@@ -117,7 +117,7 @@ export const PLANS: Record<PlanType, PlanConfig> = {
     },
     stripePriceIds: {
       monthly: null,
-      annual: "price_firmplus_annual_15000",
+      annual: "price_1SkUuqGhBkqR5CfHRharVOfJ",
     },
   },
 };

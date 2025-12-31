@@ -104,6 +104,15 @@ export default function Blog() {
                       {post.disclaimer}
                     </p>
                   )}
+                  
+                  <div className="mt-8 p-6 bg-primary/5 border border-primary/20 rounded-lg text-center">
+                    <p className="text-white font-medium mb-2">
+                      Want to see how legal professionals turn complex case files into review-ready summaries?
+                    </p>
+                    <a href="/" className="text-primary font-bold hover:underline">
+                      Explore CaseBrief AI.
+                    </a>
+                  </div>
                 </CardContent>
               </Card>
             ))}

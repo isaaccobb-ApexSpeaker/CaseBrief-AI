@@ -18,6 +18,7 @@ export const jobStatusEnum = pgEnum("job_status", ["queued", "processing", "comp
 export const jobTypeEnum = pgEnum("job_type", ["extract_text", "generate_summary", "extract_timeline", "detect_contradictions", "generate_embeddings"]);
 export const planTypeEnum = pgEnum("plan_type", ["free", "solo", "firm", "firmplus"]);
 export const billingIntervalEnum = pgEnum("billing_interval", ["monthly", "annual"]);
+export const renewalReminderTypeEnum = pgEnum("renewal_reminder_type", ["30_day", "14_day", "3_day", "renewal_day"]);
 
 // Organizations table
 export const organizations = pgTable("organizations", {
@@ -30,9 +31,23 @@ export const organizations = pgTable("organizations", {
   stripeSubscriptionId: text("stripe_subscription_id"),
   subscriptionStatus: text("subscription_status"),
   trialEndsAt: timestamp("trial_ends_at"),
+  currentPeriodStart: timestamp("current_period_start"),
   currentPeriodEnd: timestamp("current_period_end"),
+  renewalReminderOptOut: boolean("renewal_reminder_opt_out").notNull().default(false),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Subscription renewal reminders log (for idempotency)
+export const subscriptionRenewalReminders = pgTable("subscription_renewal_reminders", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  organizationId: varchar("organization_id").notNull().references(() => organizations.id, { onDelete: "cascade" }),
+  stripeSubscriptionId: text("stripe_subscription_id").notNull(),
+  reminderType: renewalReminderTypeEnum("reminder_type").notNull(),
+  billingInterval: billingIntervalEnum("billing_interval").notNull(),
+  cycleStart: timestamp("cycle_start").notNull(),
+  cycleEnd: timestamp("cycle_end").notNull(),
+  sentAt: timestamp("sent_at").defaultNow().notNull(),
 });
 
 // Organization members (join table)
@@ -395,6 +410,12 @@ export const insertIpAllowlistSchema = createInsertSchema(ipAllowlist).omit({
   createdAt: true,
 });
 
+// Renewal reminder insert schema
+export const insertSubscriptionRenewalReminderSchema = createInsertSchema(subscriptionRenewalReminders).omit({
+  id: true,
+  sentAt: true,
+});
+
 // Types
 export type Organization = typeof organizations.$inferSelect;
 export type InsertOrganization = z.infer<typeof insertOrganizationSchema>;
@@ -446,3 +467,6 @@ export type InsertDownloadLog = z.infer<typeof insertDownloadLogSchema>;
 
 export type IpAllowlistEntry = typeof ipAllowlist.$inferSelect;
 export type InsertIpAllowlistEntry = z.infer<typeof insertIpAllowlistSchema>;
+
+export type SubscriptionRenewalReminder = typeof subscriptionRenewalReminders.$inferSelect;
+export type InsertSubscriptionRenewalReminder = z.infer<typeof insertSubscriptionRenewalReminderSchema>;

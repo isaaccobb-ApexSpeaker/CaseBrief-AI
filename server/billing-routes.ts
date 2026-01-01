@@ -180,4 +180,52 @@ export function registerBillingRoutes(router: Router) {
       res.status(500).json({ error: "Failed to create portal session" });
     }
   });
+
+  router.get("/api/billing/renewal-reminder-preferences", async (req: Request, res: Response) => {
+    try {
+      const user = req.user as any;
+      const organizationId = user?.organizationId || user?.claims?.sub;
+      if (!organizationId) {
+        return res.status(401).json({ error: "Not authenticated" });
+      }
+
+      const [org] = await db
+        .select({
+          renewalReminderOptOut: organizations.renewalReminderOptOut,
+        })
+        .from(organizations)
+        .where(eq(organizations.id, organizationId))
+        .limit(1);
+
+      res.json({ optedOut: org?.renewalReminderOptOut ?? false });
+    } catch (error) {
+      console.error("Error fetching renewal reminder preferences:", error);
+      res.status(500).json({ error: "Failed to fetch preferences" });
+    }
+  });
+
+  router.post("/api/billing/renewal-reminder-preferences", async (req: Request, res: Response) => {
+    try {
+      const user = req.user as any;
+      const organizationId = user?.organizationId || user?.claims?.sub;
+      if (!organizationId) {
+        return res.status(401).json({ error: "Not authenticated" });
+      }
+
+      const { optOut } = req.body as { optOut: boolean };
+      if (typeof optOut !== "boolean") {
+        return res.status(400).json({ error: "optOut must be a boolean" });
+      }
+
+      await db
+        .update(organizations)
+        .set({ renewalReminderOptOut: optOut })
+        .where(eq(organizations.id, organizationId));
+
+      res.json({ success: true, optedOut: optOut });
+    } catch (error) {
+      console.error("Error updating renewal reminder preferences:", error);
+      res.status(500).json({ error: "Failed to update preferences" });
+    }
+  });
 }

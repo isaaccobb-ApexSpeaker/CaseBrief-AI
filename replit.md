@@ -69,6 +69,10 @@ Preferred communication style: Simple, everyday language.
 - `SENDGRID_API_KEY` - SendGrid API key (if using SendGrid)
 - `RESEND_API_KEY` - Resend API key (if using Resend)
 
+### Renewal Reminder Environment Variables (Optional - for white-label branding)
+- `PRODUCT_NAME` - Product name for emails (defaults to "CaseBrief AI")
+- `SUPPORT_URL` - Support URL for emails (defaults to "https://casebriefai.com/support")
+
 ### Key NPM Dependencies
 - **AI/ML**: OpenAI SDK, Google Generative AI
 - **Database**: `drizzle-orm`, `pg`, `connect-pg-simple`

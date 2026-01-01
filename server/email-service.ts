@@ -10,11 +10,25 @@ export type EmailType =
   | "annual_nudge"
   | "subscription_activated"
   | "subscription_canceled"
-  | "payment_failed";
+  | "payment_failed"
+  | "renewal_reminder_30_day"
+  | "renewal_reminder_14_day"
+  | "renewal_reminder_3_day"
+  | "renewal_confirmation";
 
 interface EmailTemplate {
   subject: string;
   body: string;
+}
+
+export interface RenewalReminderData {
+  productName: string;
+  planName: string;
+  billingInterval: "monthly" | "annual";
+  renewalDate: string;
+  renewalAmount: string;
+  portalUrl: string;
+  supportUrl: string;
 }
 
 const EMAIL_TEMPLATES: Record<EmailType, (data: any) => EmailTemplate> = {
@@ -133,6 +147,88 @@ Please update your payment method in your dashboard to avoid any interruption to
 
 Best,
 The CaseBrief AI Team`,
+  }),
+
+  renewal_reminder_30_day: (data: RenewalReminderData) => ({
+    subject: `${data.productName} - Your subscription renews in 30 days`,
+    body: `Hi there,
+
+This is a reminder that your ${data.productName} subscription will renew in 30 days.
+
+Subscription Details:
+- Plan: ${data.planName}
+- Billing: ${data.billingInterval === "annual" ? "Annual" : "Monthly"}
+- Renewal Date: ${data.renewalDate}
+- Amount: ${data.renewalAmount}
+
+If you'd like to make any changes to your subscription, you can manage it here:
+${data.portalUrl}
+
+Questions? Contact us at ${data.supportUrl}
+
+Best,
+The ${data.productName} Team`,
+  }),
+
+  renewal_reminder_14_day: (data: RenewalReminderData) => ({
+    subject: `${data.productName} - Your subscription renews in 14 days`,
+    body: `Hi there,
+
+This is a reminder that your ${data.productName} subscription will renew in 14 days.
+
+Subscription Details:
+- Plan: ${data.planName}
+- Billing: ${data.billingInterval === "annual" ? "Annual" : "Monthly"}
+- Renewal Date: ${data.renewalDate}
+- Amount: ${data.renewalAmount}
+
+If you'd like to make any changes to your subscription, you can manage it here:
+${data.portalUrl}
+
+Questions? Contact us at ${data.supportUrl}
+
+Best,
+The ${data.productName} Team`,
+  }),
+
+  renewal_reminder_3_day: (data: RenewalReminderData) => ({
+    subject: `${data.productName} - Your subscription renews in 3 days`,
+    body: `Hi there,
+
+This is a reminder that your ${data.productName} subscription will renew in 3 days.
+
+Subscription Details:
+- Plan: ${data.planName}
+- Billing: ${data.billingInterval === "annual" ? "Annual" : "Monthly"}
+- Renewal Date: ${data.renewalDate}
+- Amount: ${data.renewalAmount}
+
+If you'd like to make any changes to your subscription, you can manage it here:
+${data.portalUrl}
+
+Questions? Contact us at ${data.supportUrl}
+
+Best,
+The ${data.productName} Team`,
+  }),
+
+  renewal_confirmation: (data: RenewalReminderData) => ({
+    subject: `${data.productName} - Your subscription renews today`,
+    body: `Hi there,
+
+Your ${data.productName} subscription is renewing today.
+
+Subscription Details:
+- Plan: ${data.planName}
+- Billing: ${data.billingInterval === "annual" ? "Annual" : "Monthly"}
+- Amount: ${data.renewalAmount}
+
+Thank you for continuing with ${data.productName}. If you have any questions, contact us at ${data.supportUrl}
+
+Manage your subscription: ${data.portalUrl}
+
+Best,
+The ${data.productName} Team`,
   }),
 };
 

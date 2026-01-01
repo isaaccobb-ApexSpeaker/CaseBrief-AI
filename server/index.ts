@@ -6,6 +6,7 @@ import { wsManager } from "./websocket";
 import { runMigrations } from 'stripe-replit-sync';
 import { getStripeSync } from './stripeClient';
 import { WebhookHandlers } from './webhookHandlers';
+import { startRenewalReminderScheduler } from './renewal-reminder-service';
 
 const app = express();
 const httpServer = createServer(app);
@@ -166,6 +167,7 @@ app.use((req, res, next) => {
     },
     () => {
       log(`serving on port ${port}`);
+      startRenewalReminderScheduler();
     },
   );
 })();

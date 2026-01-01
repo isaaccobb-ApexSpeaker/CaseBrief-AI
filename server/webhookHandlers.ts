@@ -62,7 +62,8 @@ export class WebhookHandlers {
       .update(organizations)
       .set({
         subscriptionStatus: subscription.status,
-        currentPeriodEnd: subscription.ended_at ? new Date(subscription.ended_at * 1000) : null,
+        currentPeriodStart: subscription.current_period_start ? new Date(subscription.current_period_start * 1000) : null,
+        currentPeriodEnd: subscription.current_period_end ? new Date(subscription.current_period_end * 1000) : null,
       })
       .where(eq(organizations.id, org.id));
 

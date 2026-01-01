@@ -531,6 +531,9 @@ export default function Landing() {
               <p className="text-muted-foreground max-w-sm">
                 The leading AI litigation assistant for forward-thinking law firms. Summarize, verify, and win.
               </p>
+              <p className="text-primary font-semibold text-sm mt-4">
+                A Veteran Owned Business
+              </p>
             </div>
             <div>
               <h4 className="font-bold text-white mb-4">Product</h4>

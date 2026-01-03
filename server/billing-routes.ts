@@ -6,6 +6,7 @@ import { PLANS, PlanType, BillingInterval } from "@shared/plans";
 import { getOrganizationEntitlements, updateMatterOverLimitStatus } from "./entitlements";
 import { triggerEmail } from "./email-service";
 import { getUncachableStripeClient, getStripePublishableKey } from "./stripeClient";
+import { storage } from "./storage";
 
 export function registerBillingRoutes(router: Router) {
   router.get("/api/billing/plans", async (_req: Request, res: Response) => {
@@ -16,12 +17,14 @@ export function registerBillingRoutes(router: Router) {
   router.get("/api/billing/entitlements", async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
-      const organizationId = user?.organizationId || user?.claims?.sub;
-      if (!organizationId) {
+      const userId = user?.claims?.sub;
+      if (!userId) {
         return res.status(401).json({ error: "Not authenticated" });
       }
 
-      const entitlements = await getOrganizationEntitlements(organizationId);
+      // Get or create organization for the user
+      const org = await storage.getOrCreateOrganizationForUser(userId);
+      const entitlements = await getOrganizationEntitlements(org.id);
       res.json(entitlements);
     } catch (error) {
       console.error("Error fetching entitlements:", error);
@@ -66,8 +69,8 @@ export function registerBillingRoutes(router: Router) {
   router.post("/api/billing/create-checkout-session", async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
-      const organizationId = user?.organizationId || user?.claims?.sub;
-      if (!organizationId) {
+      const userId = user?.claims?.sub;
+      if (!userId) {
         return res.status(401).json({ error: "Not authenticated" });
       }
 
@@ -85,20 +88,18 @@ export function registerBillingRoutes(router: Router) {
         if (!plan) {
           return res.status(400).json({ error: "Invalid plan" });
         }
-        finalPriceId = plan.stripePriceIds[billingInterval];
+        finalPriceId = plan.stripePriceIds[billingInterval] ?? undefined;
       }
 
       if (!finalPriceId) {
         return res.status(400).json({ error: "Price ID required" });
       }
 
-      const [org] = await db
-        .select()
-        .from(organizations)
-        .where(eq(organizations.id, organizationId))
-        .limit(1);
+      // Get or create organization for the user
+      const org = await storage.getOrCreateOrganizationForUser(userId);
+      const organizationId = org.id;
 
-      let customerId = org?.stripeCustomerId;
+      let customerId = org.stripeCustomerId;
 
       if (!customerId) {
         const customer = await stripe.customers.create({
@@ -148,20 +149,17 @@ export function registerBillingRoutes(router: Router) {
   router.post("/api/billing/create-portal-session", async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
-      const organizationId = user?.organizationId || user?.claims?.sub;
-      if (!organizationId) {
+      const userId = user?.claims?.sub;
+      if (!userId) {
         return res.status(401).json({ error: "Not authenticated" });
       }
 
       const stripe = await getUncachableStripeClient();
 
-      const [org] = await db
-        .select()
-        .from(organizations)
-        .where(eq(organizations.id, organizationId))
-        .limit(1);
+      // Get or create organization for the user
+      const org = await storage.getOrCreateOrganizationForUser(userId);
 
-      if (!org?.stripeCustomerId) {
+      if (!org.stripeCustomerId) {
         return res.status(400).json({ error: "No billing account found" });
       }
 
@@ -184,20 +182,15 @@ export function registerBillingRoutes(router: Router) {
   router.get("/api/billing/renewal-reminder-preferences", async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
-      const organizationId = user?.organizationId || user?.claims?.sub;
-      if (!organizationId) {
+      const userId = user?.claims?.sub;
+      if (!userId) {
         return res.status(401).json({ error: "Not authenticated" });
       }
 
-      const [org] = await db
-        .select({
-          renewalReminderOptOut: organizations.renewalReminderOptOut,
-        })
-        .from(organizations)
-        .where(eq(organizations.id, organizationId))
-        .limit(1);
+      // Get or create organization for the user
+      const org = await storage.getOrCreateOrganizationForUser(userId);
 
-      res.json({ optedOut: org?.renewalReminderOptOut ?? false });
+      res.json({ optedOut: org.renewalReminderOptOut ?? false });
     } catch (error) {
       console.error("Error fetching renewal reminder preferences:", error);
       res.status(500).json({ error: "Failed to fetch preferences" });
@@ -207,8 +200,8 @@ export function registerBillingRoutes(router: Router) {
   router.post("/api/billing/renewal-reminder-preferences", async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
-      const organizationId = user?.organizationId || user?.claims?.sub;
-      if (!organizationId) {
+      const userId = user?.claims?.sub;
+      if (!userId) {
         return res.status(401).json({ error: "Not authenticated" });
       }
 
@@ -217,10 +210,13 @@ export function registerBillingRoutes(router: Router) {
         return res.status(400).json({ error: "optOut must be a boolean" });
       }
 
+      // Get or create organization for the user
+      const org = await storage.getOrCreateOrganizationForUser(userId);
+
       await db
         .update(organizations)
         .set({ renewalReminderOptOut: optOut })
-        .where(eq(organizations.id, organizationId));
+        .where(eq(organizations.id, org.id));
 
       res.json({ success: true, optedOut: optOut });
     } catch (error) {

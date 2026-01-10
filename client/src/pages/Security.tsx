@@ -300,7 +300,7 @@ export default function Security() {
           <div className="flex gap-6 text-sm text-muted-foreground">
             <a href="/security" className="hover:text-foreground">Security</a>
             <a href="/privacy" className="hover:text-foreground">Privacy Policy</a>
-            <a href="#" className="hover:text-foreground">Terms of Service</a>
+            <a href="/terms" className="hover:text-foreground">Terms of Service</a>
             <a href="#" className="hover:text-foreground">Contact</a>
           </div>
           <p className="text-sm text-muted-foreground">

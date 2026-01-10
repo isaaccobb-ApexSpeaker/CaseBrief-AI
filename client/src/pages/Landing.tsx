@@ -557,7 +557,7 @@ export default function Landing() {
             <p>&copy; 2026 CaseBrief AI Inc. All rights reserved.</p>
             <div className="flex gap-6">
               <a href="/privacy" className="hover:text-white">Privacy Policy</a>
-              <a href="#" className="hover:text-white">Terms of Service</a>
+              <a href="/terms" className="hover:text-white">Terms of Service</a>
             </div>
           </div>
         </div>

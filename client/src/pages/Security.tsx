@@ -301,7 +301,7 @@ export default function Security() {
             <a href="/security" className="hover:text-foreground">Security</a>
             <a href="/privacy" className="hover:text-foreground">Privacy Policy</a>
             <a href="/terms" className="hover:text-foreground">Terms of Service</a>
-            <a href="#" className="hover:text-foreground">Contact</a>
+            <a href="/contact" className="hover:text-foreground">Contact</a>
           </div>
           <p className="text-sm text-muted-foreground">
             &copy; {currentYear} CaseBrief AI. All rights reserved.

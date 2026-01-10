@@ -549,7 +549,7 @@ export default function Landing() {
               <ul className="space-y-2 text-sm text-muted-foreground">
                 <li><a href="#about" className="hover:text-primary">About Us</a></li>
                 <li><a href="/blog" className="hover:text-primary">Blog</a></li>
-                <li><a href="#" className="hover:text-primary">Contact</a></li>
+                <li><a href="/contact" className="hover:text-primary">Contact</a></li>
               </ul>
             </div>
           </div>

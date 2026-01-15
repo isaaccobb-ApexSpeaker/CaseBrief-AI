@@ -11,6 +11,7 @@ import { useEffect, useState, useRef } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
 import { PLANS, PLAN_COMPARISON_FEATURES, getAnnualSavings, PlanType } from "@shared/plans";
+import { Chatbot } from "@/components/Chatbot";
 
 export default function Landing() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -562,6 +563,8 @@ export default function Landing() {
           </div>
         </div>
       </footer>
+      
+      <Chatbot />
     </div>
   );
 }

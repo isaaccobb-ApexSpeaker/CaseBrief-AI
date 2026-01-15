@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://casebriefai.net/sitemap.xml
+
+# Disallow admin and API routes
+Disallow: /api/
+Disallow: /dashboard/
+Disallow: /settings/

@@ -1,7 +1,13 @@
 import { Link } from "wouter";
 import { ArrowLeft, FileText, Scale, AlertTriangle, CreditCard } from "lucide-react";
+import { useSEO } from "@/hooks/useSEO";
 
 export default function Terms() {
+  useSEO({
+    title: "Terms of Service",
+    description: "CaseBrief AI Terms of Service. Review our terms for using our AI-powered legal case summarization platform."
+  });
+
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b bg-white">

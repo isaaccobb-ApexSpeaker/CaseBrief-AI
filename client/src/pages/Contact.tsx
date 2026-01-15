@@ -1,8 +1,14 @@
 import { Link } from "wouter";
 import { ArrowLeft, Mail, Globe, Clock, Shield } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useSEO } from "@/hooks/useSEO";
 
 export default function Contact() {
+  useSEO({
+    title: "Contact Us",
+    description: "Contact CaseBrief AI support. Get help with your legal case summarization platform, billing questions, or technical support."
+  });
+
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b bg-white">

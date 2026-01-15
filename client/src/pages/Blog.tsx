@@ -4,6 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, Calendar } from "lucide-react";
 import logoImage from "@/assets/logo.png";
+import { useSEO } from "@/hooks/useSEO";
 
 interface BlogPost {
   id: string;
@@ -74,6 +75,11 @@ const blogPosts: BlogPost[] = [
 ];
 
 export default function Blog() {
+  useSEO({
+    title: "Blog",
+    description: "Legal technology insights, AI best practices, and tips for attorneys and paralegals to improve case preparation workflow."
+  });
+
   return (
     <div className="min-h-screen bg-background text-foreground">
       <nav className="fixed top-0 w-full z-50 border-b border-white/5 bg-background/80 backdrop-blur-md">

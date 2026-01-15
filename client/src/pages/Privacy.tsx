@@ -1,7 +1,13 @@
 import { Link } from "wouter";
 import { ArrowLeft, Shield, Eye, Lock, Cookie } from "lucide-react";
+import { useSEO } from "@/hooks/useSEO";
 
 export default function Privacy() {
+  useSEO({
+    title: "Privacy Policy",
+    description: "CaseBrief AI Privacy Policy. Learn how we collect, use, and protect your data. Your legal documents are never used for AI training."
+  });
+
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b bg-white">

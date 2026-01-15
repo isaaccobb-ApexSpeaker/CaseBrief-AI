@@ -17,8 +17,13 @@ import {
   ExternalLink,
   ArrowLeft,
 } from "lucide-react";
+import { useSEO } from "@/hooks/useSEO";
 
 export default function Security() {
+  useSEO({
+    title: "Security & Privacy",
+    description: "Enterprise-grade security for legal professionals. Your client data is protected by industry-leading security measures with SOC 2 compliance and end-to-end encryption."
+  });
   const currentYear = new Date().getFullYear();
 
   return (

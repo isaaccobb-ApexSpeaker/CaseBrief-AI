@@ -553,3 +553,75 @@ export const insertBriefSchema = createInsertSchema(briefs).omit({
 
 export type Brief = typeof briefs.$inferSelect;
 export type InsertBrief = z.infer<typeof insertBriefSchema>;
+
+// Citation verification status enum
+export const citationVerificationStatusEnum = pgEnum("citation_verification_status", [
+  "pending",
+  "processing",
+  "completed",
+  "failed"
+]);
+
+// Individual citation status enum
+export const citationStatusEnum = pgEnum("citation_status", [
+  "verified",
+  "not_found",
+  "misquoted",
+  "misleading",
+  "hallucinated",
+  "pending"
+]);
+
+// Citation verifications table - stores verification requests
+export const citationVerifications = pgTable("citation_verifications", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  matterId: varchar("matter_id").references(() => matters.id, { onDelete: "cascade" }),
+  organizationId: varchar("organization_id").notNull().references(() => organizations.id, { onDelete: "cascade" }),
+  title: text("title").notNull(),
+  sourceText: text("source_text").notNull(),
+  sourceType: text("source_type").notNull(),
+  status: citationVerificationStatusEnum("status").notNull().default("pending"),
+  totalCitations: integer("total_citations").default(0),
+  verifiedCount: integer("verified_count").default(0),
+  issuesCount: integer("issues_count").default(0),
+  createdBy: varchar("created_by").references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  completedAt: timestamp("completed_at"),
+});
+
+// Individual citations table - stores each extracted citation and its verification result
+export const citationResults = pgTable("citation_results", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  verificationId: varchar("verification_id").notNull().references(() => citationVerifications.id, { onDelete: "cascade" }),
+  citationText: text("citation_text").notNull(),
+  caseName: text("case_name"),
+  reporter: text("reporter"),
+  volume: text("volume"),
+  page: text("page"),
+  year: text("year"),
+  court: text("court"),
+  claimedProposition: text("claimed_proposition"),
+  actualHolding: text("actual_holding"),
+  status: citationStatusEnum("status").notNull().default("pending"),
+  confidence: integer("confidence"),
+  courtListenerId: text("court_listener_id"),
+  courtListenerUrl: text("court_listener_url"),
+  issues: text("issues").array(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertCitationVerificationSchema = createInsertSchema(citationVerifications).omit({
+  id: true,
+  createdAt: true,
+  completedAt: true,
+});
+
+export const insertCitationResultSchema = createInsertSchema(citationResults).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type CitationVerification = typeof citationVerifications.$inferSelect;
+export type InsertCitationVerification = z.infer<typeof insertCitationVerificationSchema>;
+export type CitationResult = typeof citationResults.$inferSelect;
+export type InsertCitationResult = z.infer<typeof insertCitationResultSchema>;

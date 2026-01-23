@@ -11,6 +11,7 @@ import {
   missingDocuments,
   summaryBullets,
   auditLog,
+  leads,
   type Matter,
   type InsertMatter,
   type Document,
@@ -23,6 +24,8 @@ import {
   type AuditLog,
   type Organization,
   type InsertOrganization,
+  type Lead,
+  type InsertLead,
 } from "@shared/schema";
 import { getActiveMatterLimit, PlanType } from "@shared/plans";
 
@@ -58,6 +61,9 @@ export interface IStorage {
   // Audit log methods
   getAuditLogByMatter(matterId: string, userId: string): Promise<AuditLog[]>;
   logAction(matterId: string | null, userId: string, action: string, details?: string): Promise<void>;
+  
+  // Lead capture methods
+  createLead(data: InsertLead): Promise<Lead>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -260,6 +266,11 @@ export class DatabaseStorage implements IStorage {
       action,
       details,
     });
+  }
+
+  async createLead(data: InsertLead): Promise<Lead> {
+    const [lead] = await db.insert(leads).values(data).returning();
+    return lead;
   }
 }
 

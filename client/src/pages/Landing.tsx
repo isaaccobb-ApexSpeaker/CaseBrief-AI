@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, CheckCircle, Shield, Zap, FileText, Database, Scale, Clock, ChevronDown, Lock, Check, Upload, BrainCircuit, Volume2, VolumeX } from "lucide-react";
+import { ArrowRight, CheckCircle, Shield, Zap, FileText, Database, Scale, Clock, ChevronDown, Lock, Check, Upload, BrainCircuit, Volume2, VolumeX, Calendar, Star, Quote } from "lucide-react";
 import heroImage from "@assets/generated_images/abstract_legal_technology_digital_background_with_documents_and_nodes.png";
 import logoImage from "@/assets/casebrief-logo.png";
 import promoVideo from "@/assets/promo-video.mp4";
@@ -18,7 +18,40 @@ export default function Landing() {
   const [, setLocation] = useLocation();
   const [isMuted, setIsMuted] = useState(true);
   const [isAnnual, setIsAnnual] = useState(true);
+  const [email, setEmail] = useState("");
+  const [emailStatus, setEmailStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const [emailMessage, setEmailMessage] = useState("");
   const videoRef = useRef<HTMLVideoElement>(null);
+
+  const handleEmailSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email || !email.includes("@")) {
+      setEmailStatus("error");
+      setEmailMessage("Please enter a valid email address");
+      return;
+    }
+    
+    setEmailStatus("loading");
+    try {
+      const response = await fetch("/api/leads", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, source: "landing_page" }),
+      });
+      const data = await response.json();
+      if (response.ok) {
+        setEmailStatus("success");
+        setEmailMessage(data.message);
+        setEmail("");
+      } else {
+        setEmailStatus("error");
+        setEmailMessage(data.error || "Something went wrong");
+      }
+    } catch (error) {
+      setEmailStatus("error");
+      setEmailMessage("Failed to submit. Please try again.");
+    }
+  };
 
   // Redirect authenticated users to dashboard
   useEffect(() => {
@@ -106,10 +139,16 @@ export default function Landing() {
             </p>
             
             <div className="flex flex-col sm:flex-row items-center gap-5 animate-in fade-in slide-in-from-bottom-8 duration-700 delay-300">
-              <Button size="lg" className="h-16 px-10 text-lg bg-primary text-primary-foreground hover:bg-primary/90 font-bold shadow-[0_0_40px_rgba(234,179,8,0.3)] hover:shadow-[0_0_60px_rgba(234,179,8,0.5)] transition-all duration-300 w-full sm:w-auto" onClick={() => window.location.href = "/api/login"}>
+              <Button size="lg" className="h-16 px-10 text-lg bg-primary text-primary-foreground hover:bg-primary/90 font-bold shadow-[0_0_40px_rgba(234,179,8,0.3)] hover:shadow-[0_0_60px_rgba(234,179,8,0.5)] transition-all duration-300 w-full sm:w-auto" onClick={() => window.location.href = "/api/login"} data-testid="button-hero-trial">
                 Start Free Trial <ArrowRight className="ml-2 w-5 h-5" />
               </Button>
+              <Button size="lg" variant="outline" className="h-16 px-10 text-lg border-white/20 hover:bg-white/5 font-semibold w-full sm:w-auto" onClick={() => window.open("https://calendly.com/casebriefai/demo", "_blank")} data-testid="button-hero-demo">
+                <Calendar className="mr-2 w-5 h-5" /> Book a Demo
+              </Button>
             </div>
+            <p className="text-muted-foreground text-sm mt-6 animate-in fade-in slide-in-from-bottom-8 duration-700 delay-400">
+              14-day free trial. No credit card required.
+            </p>
           </div>
         </div>
 
@@ -487,6 +526,94 @@ export default function Landing() {
               </AccordionContent>
             </AccordionItem>
           </Accordion>
+        </div>
+      </section>
+
+      {/* Social Proof / Testimonials */}
+      <section className="py-24 bg-card/30 border-t border-white/5">
+        <div className="container mx-auto px-6">
+          <div className="text-center mb-16">
+            <h2 className="font-serif text-3xl md:text-4xl font-bold mb-4 text-white">What Early Users Are Saying</h2>
+            <p className="text-muted-foreground text-lg">Feedback from our beta program participants</p>
+          </div>
+          
+          <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+            {[
+              {
+                quote: "CaseBrief AI cut our hearing prep time in half. The citation links are a game-changer for verifying facts quickly.",
+                author: "Family Law Attorney",
+                role: "Solo Practice, Texas"
+              },
+              {
+                quote: "Finally, an AI tool that understands legal documents. The timeline feature alone is worth the subscription.",
+                author: "Litigation Paralegal",
+                role: "Mid-size Firm, California"
+              },
+              {
+                quote: "We evaluated 5 legal AI tools. CaseBrief was the only one that cited sources properly. That's non-negotiable for us.",
+                author: "Managing Partner",
+                role: "Civil Litigation Firm, Florida"
+              }
+            ].map((testimonial, i) => (
+              <div key={i} className="bg-card border border-white/10 rounded-2xl p-8 relative" data-testid={`testimonial-${i}`}>
+                <Quote className="w-8 h-8 text-primary/30 absolute top-6 right-6" />
+                <div className="flex gap-1 mb-4">
+                  {[...Array(5)].map((_, j) => (
+                    <Star key={j} className="w-4 h-4 fill-primary text-primary" />
+                  ))}
+                </div>
+                <p className="text-muted-foreground mb-6 leading-relaxed italic">"{testimonial.quote}"</p>
+                <div>
+                  <p className="font-semibold text-white">{testimonial.author}</p>
+                  <p className="text-sm text-muted-foreground">{testimonial.role}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Email Capture / CTA */}
+      <section className="py-20 bg-gradient-to-r from-primary/10 via-primary/5 to-primary/10 border-y border-primary/20">
+        <div className="container mx-auto px-6 text-center max-w-3xl">
+          <h2 className="font-serif text-3xl md:text-4xl font-bold mb-4 text-white">Ready to Transform Your Case Prep?</h2>
+          <p className="text-muted-foreground text-lg mb-8">
+            Join hundreds of legal professionals saving 10+ hours per week on document review.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center mb-8">
+            <Button size="lg" className="h-14 px-8 text-lg bg-primary text-primary-foreground hover:bg-primary/90 font-bold shadow-[0_0_30px_rgba(234,179,8,0.3)]" onClick={() => window.location.href = "/api/login"} data-testid="button-cta-trial">
+              Start Your Free Trial <ArrowRight className="ml-2 w-5 h-5" />
+            </Button>
+            <Button size="lg" variant="outline" className="h-14 px-8 text-lg border-white/20 hover:bg-white/5" onClick={() => window.open("https://calendly.com/casebriefai/demo", "_blank")} data-testid="button-cta-demo">
+              <Calendar className="mr-2 w-5 h-5" /> Schedule a Demo
+            </Button>
+          </div>
+          
+          <div className="border-t border-white/10 pt-8 mt-8">
+            <p className="text-muted-foreground mb-4">Not ready yet? Get updates on legal AI and early access offers:</p>
+            <form onSubmit={handleEmailSubmit} className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
+              <input
+                type="email"
+                placeholder="Enter your email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="flex-1 h-12 px-4 rounded-lg bg-white/10 border border-white/20 text-white placeholder:text-muted-foreground focus:outline-none focus:border-primary"
+                data-testid="input-email-capture"
+              />
+              <Button type="submit" disabled={emailStatus === "loading"} className="h-12 px-6 bg-primary text-primary-foreground hover:bg-primary/90 font-semibold" data-testid="button-email-submit">
+                {emailStatus === "loading" ? "Submitting..." : "Subscribe"}
+              </Button>
+            </form>
+            {emailStatus !== "idle" && (
+              <p className={`text-sm mt-3 ${emailStatus === "success" ? "text-green-400" : emailStatus === "error" ? "text-red-400" : ""}`} data-testid="text-email-status">
+                {emailMessage}
+              </p>
+            )}
+          </div>
+          
+          <p className="text-muted-foreground text-sm mt-6">
+            Questions? Email us at <a href="mailto:support@casebriefai.net" className="text-primary hover:underline" data-testid="link-support-email">support@casebriefai.net</a>
+          </p>
         </div>
       </section>
 

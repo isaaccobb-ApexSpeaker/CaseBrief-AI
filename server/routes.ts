@@ -19,6 +19,7 @@ import {
   insertTaskSchema,
   insertMissingDocumentSchema,
   insertSummaryBulletSchema,
+  insertLeadSchema,
 } from "@shared/schema";
 
 export async function registerRoutes(httpServer: Server, app: Express): Promise<Server> {
@@ -40,6 +41,28 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   
   // Wire up chatbot routes (public, no auth required)
   registerChatbotRoutes(app);
+
+  // ======================
+  // LEAD CAPTURE ROUTE (public)
+  // ======================
+  app.post("/api/leads", async (req, res) => {
+    try {
+      const parsed = insertLeadSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ error: "Invalid email address" });
+      }
+      
+      await storage.createLead(parsed.data);
+      res.status(201).json({ success: true, message: "Thank you! We'll be in touch soon." });
+    } catch (error: any) {
+      if (error?.code === '23505') {
+        res.status(200).json({ success: true, message: "You're already on our list!" });
+      } else {
+        console.error("Error capturing lead:", error);
+        res.status(500).json({ error: "Failed to submit. Please try again." });
+      }
+    }
+  });
 
   // ======================
   // MATTER ROUTES

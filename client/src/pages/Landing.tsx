@@ -668,10 +668,10 @@ export default function Landing() {
             <div>
               <h4 className="font-bold text-white mb-4">Product</h4>
               <ul className="space-y-2 text-sm text-muted-foreground">
-                <li><a href="#" className="hover:text-primary">Features</a></li>
-                <li><a href="#" className="hover:text-primary">Security</a></li>
-                <li><a href="#" className="hover:text-primary">Pricing</a></li>
-                <li><a href="#" className="hover:text-primary">Enterprise</a></li>
+                <li><a href="#features" className="hover:text-primary">Features</a></li>
+                <li><a href="#security" className="hover:text-primary">Security</a></li>
+                <li><a href="#pricing" className="hover:text-primary">Pricing</a></li>
+                <li><a href="mailto:support@casebriefai.net" className="hover:text-primary">Enterprise</a></li>
               </ul>
             </div>
             <div>

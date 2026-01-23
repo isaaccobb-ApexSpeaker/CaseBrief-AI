@@ -3,6 +3,7 @@ import type { Server } from "http";
 import { setupAuth, registerAuthRoutes, isAuthenticated } from "./replit_integrations/auth";
 import { registerObjectStorageRoutes } from "./replit_integrations/object_storage";
 import { registerChatbotRoutes } from "./chatbot-routes";
+import { registerBriefRoutes } from "./brief-routes";
 import { storage } from "./storage";
 import { documentProcessor } from "./document-processor";
 import { db } from "./db";
@@ -41,6 +42,9 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   
   // Wire up chatbot routes (public, no auth required)
   registerChatbotRoutes(app);
+  
+  // Wire up brief generation routes
+  registerBriefRoutes(app);
 
   // ======================
   // LEAD CAPTURE ROUTE (public)

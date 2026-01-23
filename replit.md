@@ -36,6 +36,15 @@ Preferred communication style: Simple, everyday language.
 - **Caching**: Two-tier caching (in-memory + database) for API results
 - **Cost Controls**: Document size limits, chunk size limits, token budgets per request
 
+### AI Features
+- **Brief Generation**: AI-powered legal document drafting (7 brief types) with streaming responses
+- **Citation Verification**: Fact-check legal citations using CourtListener API to detect hallucinated, misquoted, or misleading case references
+  - Extracts citations using GPT-4o
+  - Verifies against CourtListener (free legal database API)
+  - Flags issues: verified, not_found, misquoted, misleading, hallucinated
+  - Real-time progress via SSE streaming
+  - Export verification reports
+
 ### File Storage
 - **Provider**: Google Cloud Storage (S3-compatible)
 - **Upload Flow**: Presigned URL pattern - client requests URL, uploads directly to storage

@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Switch } from "@/components/ui/switch";
 import { PLANS, PLAN_COMPARISON_FEATURES, getAnnualSavings, PlanType } from "@shared/plans";
 import { Chatbot } from "@/components/Chatbot";
+import { ROICalculator } from "@/components/landing/ROICalculator";
 
 export default function Landing() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -90,6 +91,7 @@ export default function Landing() {
             <a href="#how-it-works" className="hover:text-primary transition-colors">How it Works</a>
             <a href="#features" className="hover:text-primary transition-colors">Features</a>
             <a href="#security" className="hover:text-primary transition-colors">Security</a>
+            <a href="#roi-calculator" className="hover:text-primary transition-colors">ROI Calculator</a>
             <a href="#pricing" className="hover:text-primary transition-colors">Pricing</a>
           </div>
           
@@ -325,6 +327,9 @@ export default function Landing() {
           </div>
         </div>
       </section>
+
+      {/* ROI Calculator */}
+      <ROICalculator />
 
       {/* Pricing */}
       <section id="pricing" className="py-24 bg-background">

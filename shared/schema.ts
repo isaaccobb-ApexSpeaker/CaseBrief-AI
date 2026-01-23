@@ -519,3 +519,37 @@ export const insertLeadSchema = createInsertSchema(leads, {
 
 export type Lead = typeof leads.$inferSelect;
 export type InsertLead = z.infer<typeof insertLeadSchema>;
+
+// Brief type enum
+export const briefTypeEnum = pgEnum("brief_type", [
+  "motion_to_compel",
+  "motion_for_summary_judgment", 
+  "legal_memorandum",
+  "discovery_response",
+  "trial_brief",
+  "demand_letter",
+  "settlement_brief"
+]);
+
+// Briefs table for AI-generated legal documents
+export const briefs = pgTable("briefs", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  matterId: varchar("matter_id").notNull().references(() => matters.id, { onDelete: "cascade" }),
+  organizationId: varchar("organization_id").notNull().references(() => organizations.id, { onDelete: "cascade" }),
+  briefType: briefTypeEnum("brief_type").notNull(),
+  title: text("title").notNull(),
+  content: text("content").notNull(),
+  citations: jsonb("citations"),
+  generatedBy: varchar("generated_by").references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const insertBriefSchema = createInsertSchema(briefs).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type Brief = typeof briefs.$inferSelect;
+export type InsertBrief = z.infer<typeof insertBriefSchema>;

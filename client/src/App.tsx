@@ -19,6 +19,7 @@ import Terms from "@/pages/Terms";
 import Contact from "@/pages/Contact";
 import NotFound from "@/pages/not-found";
 import ReporterPortal from "@/pages/ReporterPortal";
+import DocumentsDemo from "@/pages/DocumentsDemo";
 
 function Router() {
   useAnalytics();
@@ -37,6 +38,7 @@ function Router() {
       <Route path="/terms" component={Terms} />
       <Route path="/contact" component={Contact} />
       <Route path="/reporter" component={ReporterPortal} />
+      <Route path="/documents" component={DocumentsDemo} />
       <Route component={NotFound} />
     </Switch>
   );

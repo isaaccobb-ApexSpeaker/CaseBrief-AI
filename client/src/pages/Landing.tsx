@@ -93,6 +93,7 @@ export default function Landing() {
             <a href="#security" className="hover:text-primary transition-colors">Security</a>
             <a href="#roi-calculator" className="hover:text-primary transition-colors">ROI Calculator</a>
             <a href="#pricing" className="hover:text-primary transition-colors">Pricing</a>
+            <a href="/reporter" className="text-amber-400 hover:text-amber-300 transition-colors">Court Reporters</a>
           </div>
           
           <div className="flex items-center gap-4">

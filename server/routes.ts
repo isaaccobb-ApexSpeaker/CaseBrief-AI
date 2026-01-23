@@ -4,6 +4,7 @@ import { setupAuth, registerAuthRoutes, isAuthenticated } from "./replit_integra
 import { registerObjectStorageRoutes } from "./replit_integrations/object_storage";
 import { registerChatbotRoutes } from "./chatbot-routes";
 import { registerBriefRoutes } from "./brief-routes";
+import { registerCitationRoutes } from "./citation-routes";
 import { storage } from "./storage";
 import { documentProcessor } from "./document-processor";
 import { db } from "./db";
@@ -45,6 +46,9 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   
   // Wire up brief generation routes
   registerBriefRoutes(app);
+  
+  // Wire up citation verification routes
+  registerCitationRoutes(app);
 
   // ======================
   // LEAD CAPTURE ROUTE (public)

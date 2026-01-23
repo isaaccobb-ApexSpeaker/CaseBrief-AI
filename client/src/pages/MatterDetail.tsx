@@ -15,6 +15,7 @@ import { AnalysisView } from "@/components/matter/AnalysisView";
 import { VerifiedSummary } from "@/components/matter/VerifiedSummary";
 import { AuditLogView } from "@/components/matter/AuditLogView";
 import { BriefGenerator } from "@/components/matter/BriefGenerator";
+import { CitationVerifier } from "@/components/matter/CitationVerifier";
 import { TranscriptAnalysisView } from "@/components/matter/TranscriptAnalysisView";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
@@ -159,6 +160,9 @@ export default function MatterDetail() {
               </TabsTrigger>
               <TabsTrigger value="briefs" className="h-full rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary px-4 font-medium transition-all flex items-center gap-2">
                 <FileEdit className="w-4 h-4" /> Briefs
+              </TabsTrigger>
+              <TabsTrigger value="citations" className="h-full rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary px-4 font-medium transition-all flex items-center gap-2">
+                <Search className="w-4 h-4" /> Verify Citations
               </TabsTrigger>
                <TabsTrigger value="audit" className="h-full rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary px-4 font-medium transition-all flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4" /> Audit
@@ -399,6 +403,11 @@ export default function MatterDetail() {
             {/* BRIEFS TAB */}
             <TabsContent value="briefs" className="h-full m-0 animate-in fade-in slide-in-from-bottom-2 duration-300">
               <BriefGenerator matterId={matter.id} />
+            </TabsContent>
+
+            {/* CITATION VERIFICATION TAB */}
+            <TabsContent value="citations" className="h-full m-0 animate-in fade-in slide-in-from-bottom-2 duration-300">
+              <CitationVerifier matterId={matter.id} />
             </TabsContent>
             
             {/* AUDIT LOG TAB */}

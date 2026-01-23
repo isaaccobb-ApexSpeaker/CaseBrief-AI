@@ -5,6 +5,7 @@ import { registerObjectStorageRoutes } from "./replit_integrations/object_storag
 import { registerChatbotRoutes } from "./chatbot-routes";
 import { registerBriefRoutes } from "./brief-routes";
 import { registerCitationRoutes } from "./citation-routes";
+import { registerReporterRoutes } from "./reporter-routes";
 import { storage } from "./storage";
 import { documentProcessor } from "./document-processor";
 import { db } from "./db";
@@ -49,6 +50,9 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   
   // Wire up citation verification routes
   registerCitationRoutes(app);
+  
+  // Wire up court reporter portal routes
+  registerReporterRoutes(app);
 
   // ======================
   // LEAD CAPTURE ROUTE (public)

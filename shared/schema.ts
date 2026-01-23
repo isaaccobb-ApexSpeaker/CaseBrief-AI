@@ -625,3 +625,194 @@ export type CitationVerification = typeof citationVerifications.$inferSelect;
 export type InsertCitationVerification = z.infer<typeof insertCitationVerificationSchema>;
 export type CitationResult = typeof citationResults.$inferSelect;
 export type InsertCitationResult = z.infer<typeof insertCitationResultSchema>;
+
+// ======================
+// COURT REPORTER PORTAL
+// ======================
+
+// Summary workflow category enum
+export const summaryWorkflowCategoryEnum = pgEnum("summary_workflow_category", [
+  "deposition",
+  "trial",
+  "arbitration",
+  "medical_records",
+  "hearing",
+  "conference",
+  "interview"
+]);
+
+// Transcript status enum
+export const transcriptStatusEnum = pgEnum("transcript_status", [
+  "uploaded",
+  "processing",
+  "completed",
+  "failed"
+]);
+
+// Court Reporter Organizations (separate from law firm organizations for white-label)
+export const reporterOrganizations = pgTable("reporter_organizations", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  ownerId: varchar("owner_id").notNull().references(() => users.id),
+  brandName: text("brand_name"),
+  brandLogoUrl: text("brand_logo_url"),
+  brandPrimaryColor: text("brand_primary_color").default("#3B82F6"),
+  brandSecondaryColor: text("brand_secondary_color").default("#1E40AF"),
+  customDomain: text("custom_domain"),
+  contactEmail: text("contact_email"),
+  contactPhone: text("contact_phone"),
+  footerText: text("footer_text"),
+  planType: planTypeEnum("plan_type").notNull().default("solo"),
+  stripeCustomerId: text("stripe_customer_id"),
+  stripeSubscriptionId: text("stripe_subscription_id"),
+  subscriptionStatus: text("subscription_status"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Summary workflow templates (22+ specialized workflows)
+export const summaryWorkflows = pgTable("summary_workflows", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  description: text("description"),
+  category: summaryWorkflowCategoryEnum("category").notNull(),
+  systemPrompt: text("system_prompt").notNull(),
+  outputFormat: text("output_format").notNull(),
+  includeCitations: boolean("include_citations").notNull().default(true),
+  includePageRefs: boolean("include_page_refs").notNull().default(true),
+  includeTimestamps: boolean("include_timestamps").notNull().default(false),
+  isActive: boolean("is_active").notNull().default(true),
+  sortOrder: integer("sort_order").notNull().default(0),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Transcript uploads for court reporters
+export const transcripts = pgTable("transcripts", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  reporterOrgId: varchar("reporter_org_id").notNull().references(() => reporterOrganizations.id, { onDelete: "cascade" }),
+  projectId: varchar("project_id").references(() => transcriptProjects.id, { onDelete: "set null" }),
+  fileName: text("file_name").notNull(),
+  objectPath: text("object_path").notNull(),
+  mimeType: text("mime_type"),
+  fileSize: integer("file_size"),
+  pageCount: integer("page_count"),
+  extractedText: text("extracted_text"),
+  status: transcriptStatusEnum("status").notNull().default("uploaded"),
+  caseTitle: text("case_title"),
+  caseNumber: text("case_number"),
+  witnessName: text("witness_name"),
+  depositionDate: timestamp("deposition_date"),
+  uploadedBy: varchar("uploaded_by").references(() => users.id),
+  processedAt: timestamp("processed_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  metadata: jsonb("metadata"),
+});
+
+// Transcript projects (group multiple transcripts for cross-analysis)
+export const transcriptProjects = pgTable("transcript_projects", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  reporterOrgId: varchar("reporter_org_id").notNull().references(() => reporterOrganizations.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  description: text("description"),
+  clientName: text("client_name"),
+  clientEmail: text("client_email"),
+  caseTitle: text("case_title"),
+  caseNumber: text("case_number"),
+  createdBy: varchar("created_by").references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Generated summaries for transcripts
+export const transcriptSummaries = pgTable("transcript_summaries", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  transcriptId: varchar("transcript_id").notNull().references(() => transcripts.id, { onDelete: "cascade" }),
+  workflowId: varchar("workflow_id").notNull().references(() => summaryWorkflows.id),
+  content: text("content").notNull(),
+  format: text("format").notNull().default("markdown"),
+  citationCount: integer("citation_count").default(0),
+  wordCount: integer("word_count").default(0),
+  generatedBy: varchar("generated_by").references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Multi-transcript analysis sessions (for cross-examination prep)
+export const analysisSessionStatusEnum = pgEnum("analysis_session_status", [
+  "active",
+  "processing",
+  "completed"
+]);
+
+export const multiTranscriptAnalysisSessions = pgTable("multi_transcript_analysis_sessions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  projectId: varchar("project_id").notNull().references(() => transcriptProjects.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  status: analysisSessionStatusEnum("status").notNull().default("active"),
+  transcriptIds: text("transcript_ids").array().notNull(),
+  contradictions: jsonb("contradictions"),
+  timeline: jsonb("timeline"),
+  keyFindings: jsonb("key_findings"),
+  createdBy: varchar("created_by").references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Analysis chat messages (for asking questions across transcripts)
+export const analysisChatMessages = pgTable("analysis_chat_messages", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  sessionId: varchar("session_id").notNull().references(() => multiTranscriptAnalysisSessions.id, { onDelete: "cascade" }),
+  role: text("role").notNull(),
+  content: text("content").notNull(),
+  citations: jsonb("citations"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Insert schemas
+export const insertReporterOrganizationSchema = createInsertSchema(reporterOrganizations).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertTranscriptSchema = createInsertSchema(transcripts).omit({
+  id: true,
+  createdAt: true,
+  processedAt: true,
+});
+
+export const insertTranscriptProjectSchema = createInsertSchema(transcriptProjects).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertTranscriptSummarySchema = createInsertSchema(transcriptSummaries).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertMultiTranscriptAnalysisSessionSchema = createInsertSchema(multiTranscriptAnalysisSessions).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertAnalysisChatMessageSchema = createInsertSchema(analysisChatMessages).omit({
+  id: true,
+  createdAt: true,
+});
+
+// Types
+export type ReporterOrganization = typeof reporterOrganizations.$inferSelect;
+export type InsertReporterOrganization = z.infer<typeof insertReporterOrganizationSchema>;
+export type Transcript = typeof transcripts.$inferSelect;
+export type InsertTranscript = z.infer<typeof insertTranscriptSchema>;
+export type TranscriptProject = typeof transcriptProjects.$inferSelect;
+export type InsertTranscriptProject = z.infer<typeof insertTranscriptProjectSchema>;
+export type TranscriptSummary = typeof transcriptSummaries.$inferSelect;
+export type InsertTranscriptSummary = z.infer<typeof insertTranscriptSummarySchema>;
+export type SummaryWorkflow = typeof summaryWorkflows.$inferSelect;
+export type MultiTranscriptAnalysisSession = typeof multiTranscriptAnalysisSessions.$inferSelect;
+export type InsertMultiTranscriptAnalysisSession = z.infer<typeof insertMultiTranscriptAnalysisSessionSchema>;
+export type AnalysisChatMessage = typeof analysisChatMessages.$inferSelect;
+export type InsertAnalysisChatMessage = z.infer<typeof insertAnalysisChatMessageSchema>;

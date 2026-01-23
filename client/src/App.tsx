@@ -18,6 +18,7 @@ import Privacy from "@/pages/Privacy";
 import Terms from "@/pages/Terms";
 import Contact from "@/pages/Contact";
 import NotFound from "@/pages/not-found";
+import ReporterPortal from "@/pages/ReporterPortal";
 
 function Router() {
   useAnalytics();
@@ -35,6 +36,7 @@ function Router() {
       <Route path="/privacy" component={Privacy} />
       <Route path="/terms" component={Terms} />
       <Route path="/contact" component={Contact} />
+      <Route path="/reporter" component={ReporterPortal} />
       <Route component={NotFound} />
     </Switch>
   );

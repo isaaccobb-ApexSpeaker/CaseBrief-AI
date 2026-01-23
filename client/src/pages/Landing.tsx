@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, CheckCircle, Shield, Zap, FileText, Database, Scale, Clock, ChevronDown, Lock, Check, Upload, BrainCircuit, Volume2, VolumeX, Calendar, Star, Quote } from "lucide-react";
+import { ArrowRight, CheckCircle, Shield, Zap, FileText, Database, Scale, Clock, ChevronDown, Lock, Check, Upload, BrainCircuit, Volume2, VolumeX, Star, Quote, Mail } from "lucide-react";
 import heroImage from "@assets/generated_images/abstract_legal_technology_digital_background_with_documents_and_nodes.png";
 import logoImage from "@/assets/casebrief-logo.png";
 import promoVideo from "@/assets/promo-video.mp4";
@@ -142,8 +142,8 @@ export default function Landing() {
               <Button size="lg" className="h-16 px-10 text-lg bg-primary text-primary-foreground hover:bg-primary/90 font-bold shadow-[0_0_40px_rgba(234,179,8,0.3)] hover:shadow-[0_0_60px_rgba(234,179,8,0.5)] transition-all duration-300 w-full sm:w-auto" onClick={() => window.location.href = "/api/login"} data-testid="button-hero-trial">
                 Start Free Trial <ArrowRight className="ml-2 w-5 h-5" />
               </Button>
-              <Button size="lg" variant="outline" className="h-16 px-10 text-lg border-white/20 hover:bg-white/5 font-semibold w-full sm:w-auto" onClick={() => window.open("https://calendly.com/casebriefai/demo", "_blank")} data-testid="button-hero-demo">
-                <Calendar className="mr-2 w-5 h-5" /> Book a Demo
+              <Button size="lg" variant="outline" className="h-16 px-10 text-lg border-white/20 hover:bg-white/5 font-semibold w-full sm:w-auto" onClick={() => document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' })} data-testid="button-hero-learn">
+                See How It Works <ChevronDown className="ml-2 w-5 h-5" />
               </Button>
             </div>
             <p className="text-muted-foreground text-sm mt-6 animate-in fade-in slide-in-from-bottom-8 duration-700 delay-400">
@@ -584,8 +584,10 @@ export default function Landing() {
             <Button size="lg" className="h-14 px-8 text-lg bg-primary text-primary-foreground hover:bg-primary/90 font-bold shadow-[0_0_30px_rgba(234,179,8,0.3)]" onClick={() => window.location.href = "/api/login"} data-testid="button-cta-trial">
               Start Your Free Trial <ArrowRight className="ml-2 w-5 h-5" />
             </Button>
-            <Button size="lg" variant="outline" className="h-14 px-8 text-lg border-white/20 hover:bg-white/5" onClick={() => window.open("https://calendly.com/casebriefai/demo", "_blank")} data-testid="button-cta-demo">
-              <Calendar className="mr-2 w-5 h-5" /> Schedule a Demo
+            <Button size="lg" variant="outline" className="h-14 px-8 text-lg border-white/20 hover:bg-white/5" asChild data-testid="button-cta-support">
+              <a href="mailto:support@casebriefai.net">
+                <Mail className="mr-2 w-5 h-5" /> Questions? Email Us
+              </a>
             </Button>
           </div>
           

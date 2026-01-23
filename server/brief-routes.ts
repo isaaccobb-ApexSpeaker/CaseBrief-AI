@@ -1,10 +1,46 @@
 import type { Express, Request, Response } from "express";
 import OpenAI from "openai";
 import { db } from "./db";
-import { briefs, matters, timelineEvents, claims, summaryBullets, documents, type Brief } from "@shared/schema";
-import { eq, desc } from "drizzle-orm";
+import { briefs, matters, timelineEvents, claims, summaryBullets, documents, organizationMembers, type Brief } from "@shared/schema";
+import { eq, and, desc } from "drizzle-orm";
 import { isAuthenticated } from "./replit_integrations/auth";
 import { z } from "zod";
+
+async function verifyMatterAccess(matterId: string, userId: string): Promise<{ hasAccess: boolean; matter?: any }> {
+  const [matter] = await db.select().from(matters).where(eq(matters.id, matterId)).limit(1);
+  if (!matter) return { hasAccess: false };
+  
+  const [membership] = await db
+    .select()
+    .from(organizationMembers)
+    .where(
+      and(
+        eq(organizationMembers.organizationId, matter.organizationId),
+        eq(organizationMembers.userId, userId)
+      )
+    )
+    .limit(1);
+  
+  return { hasAccess: !!membership, matter };
+}
+
+async function verifyBriefAccess(briefId: string, userId: string): Promise<{ hasAccess: boolean; brief?: any }> {
+  const [brief] = await db.select().from(briefs).where(eq(briefs.id, briefId)).limit(1);
+  if (!brief) return { hasAccess: false };
+  
+  const [membership] = await db
+    .select()
+    .from(organizationMembers)
+    .where(
+      and(
+        eq(organizationMembers.organizationId, brief.organizationId),
+        eq(organizationMembers.userId, userId)
+      )
+    )
+    .limit(1);
+  
+  return { hasAccess: !!membership, brief };
+}
 
 const openai = new OpenAI({
   apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
@@ -41,6 +77,11 @@ export function registerBriefRoutes(app: Express): void {
       const userId = (req.user as any)?.claims?.sub;
       if (!userId) return res.status(401).json({ error: "Unauthorized" });
 
+      const { hasAccess } = await verifyMatterAccess(matterId, userId);
+      if (!hasAccess) {
+        return res.status(403).json({ error: "Access denied" });
+      }
+
       const matterBriefs = await db
         .select()
         .from(briefs)
@@ -57,10 +98,15 @@ export function registerBriefRoutes(app: Express): void {
   app.get("/api/briefs/:briefId", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const { briefId } = req.params;
-      const [brief] = await db.select().from(briefs).where(eq(briefs.id, briefId)).limit(1);
-      
+      const userId = (req.user as any)?.claims?.sub;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
+
+      const { hasAccess, brief } = await verifyBriefAccess(briefId, userId);
       if (!brief) {
         return res.status(404).json({ error: "Brief not found" });
+      }
+      if (!hasAccess) {
+        return res.status(403).json({ error: "Access denied" });
       }
 
       res.json(brief);
@@ -83,9 +129,12 @@ export function registerBriefRoutes(app: Express): void {
 
       const { briefType, customInstructions } = parsed.data;
 
-      const [matter] = await db.select().from(matters).where(eq(matters.id, matterId)).limit(1);
+      const { hasAccess, matter } = await verifyMatterAccess(matterId, userId);
       if (!matter) {
         return res.status(404).json({ error: "Matter not found" });
+      }
+      if (!hasAccess) {
+        return res.status(403).json({ error: "Access denied" });
       }
 
       const timeline = await db
@@ -159,6 +208,17 @@ export function registerBriefRoutes(app: Express): void {
   app.delete("/api/briefs/:briefId", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const { briefId } = req.params;
+      const userId = (req.user as any)?.claims?.sub;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
+
+      const { hasAccess, brief } = await verifyBriefAccess(briefId, userId);
+      if (!brief) {
+        return res.status(404).json({ error: "Brief not found" });
+      }
+      if (!hasAccess) {
+        return res.status(403).json({ error: "Access denied" });
+      }
+
       await db.delete(briefs).where(eq(briefs.id, briefId));
       res.status(204).send();
     } catch (error) {
@@ -171,21 +231,21 @@ export function registerBriefRoutes(app: Express): void {
 function buildCaseContext(
   matter: any,
   timeline: any[],
-  claims: any[],
+  matterClaims: any[],
   summary: any[],
   docs: any[]
 ): string {
   let context = `## CASE INFORMATION\n`;
   context += `Case Title: ${matter.title}\n`;
-  context += `Practice Area: ${matter.template || "General"}\n`;
-  context += `Client: ${matter.clientName || "Not specified"}\n`;
+  context += `Practice Area: ${matter.practiceArea || "General"}\n`;
+  context += `Client: ${matter.client || "Not specified"}\n`;
   context += `Opposing Party: ${matter.opposingParty || "Not specified"}\n`;
   context += `Status: ${matter.status}\n\n`;
 
   if (summary.length > 0) {
     context += `## CASE SUMMARY\n`;
     summary.forEach((s) => {
-      context += `- ${s.bulletText}\n`;
+      context += `- ${s.text}\n`;
     });
     context += `\n`;
   }
@@ -201,10 +261,10 @@ function buildCaseContext(
     context += `\n`;
   }
 
-  if (claims.length > 0) {
+  if (matterClaims.length > 0) {
     context += `## LEGAL CLAIMS & ISSUES\n`;
-    claims.forEach((claim) => {
-      context += `- ${claim.claimTitle} (${claim.status}): ${claim.description || ""}\n`;
+    matterClaims.forEach((claim) => {
+      context += `- ${claim.title} (${claim.status}): ${claim.description || ""}\n`;
     });
     context += `\n`;
   }
@@ -212,7 +272,7 @@ function buildCaseContext(
   if (docs.length > 0) {
     context += `## SOURCE DOCUMENTS\n`;
     docs.forEach((doc) => {
-      context += `- ${doc.originalFilename} (${doc.documentType})\n`;
+      context += `- ${doc.name} (${doc.type})\n`;
     });
     context += `\n`;
   }
@@ -221,7 +281,7 @@ function buildCaseContext(
 }
 
 function buildSystemPrompt(briefType: string, matter: any): string {
-  return `You are an expert legal writing assistant helping attorneys draft legal documents. You specialize in ${matter.template || "general litigation"} law.
+  return `You are an expert legal writing assistant helping attorneys draft legal documents. You specialize in ${matter.practiceArea || "general litigation"} law.
 
 IMPORTANT DISCLAIMERS:
 - This is a DRAFT document that MUST be reviewed and verified by a licensed attorney before filing or use.

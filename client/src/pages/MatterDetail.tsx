@@ -9,11 +9,12 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { FileText, Download, Share2, Upload, Calendar, Users, AlertCircle, Search, Link as LinkIcon, ChevronRight, BrainCircuit, CheckSquare, Clock, History, FileWarning, ShieldCheck, ListTodo, Plus, MessageSquare } from "lucide-react";
+import { FileText, Download, Share2, Upload, Calendar, Users, AlertCircle, Search, Link as LinkIcon, ChevronRight, BrainCircuit, CheckSquare, Clock, History, FileWarning, ShieldCheck, ListTodo, Plus, MessageSquare, FileEdit } from "lucide-react";
 import { ProcessingStatus } from "@/components/matter/ProcessingStatus";
 import { AnalysisView } from "@/components/matter/AnalysisView";
 import { VerifiedSummary } from "@/components/matter/VerifiedSummary";
 import { AuditLogView } from "@/components/matter/AuditLogView";
+import { BriefGenerator } from "@/components/matter/BriefGenerator";
 import { TranscriptAnalysisView } from "@/components/matter/TranscriptAnalysisView";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
@@ -155,6 +156,9 @@ export default function MatterDetail() {
                <TabsTrigger value="actions" className="h-full rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary px-4 font-medium transition-all flex items-center gap-2">
                 Actions
                 <Badge className="ml-1 h-5 w-5 rounded-full p-0 flex items-center justify-center bg-primary text-primary-foreground text-[10px]">{matterTasks.filter(t=>t.status==='Pending').length}</Badge>
+              </TabsTrigger>
+              <TabsTrigger value="briefs" className="h-full rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary px-4 font-medium transition-all flex items-center gap-2">
+                <FileEdit className="w-4 h-4" /> Briefs
               </TabsTrigger>
                <TabsTrigger value="audit" className="h-full rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary px-4 font-medium transition-all flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4" /> Audit
@@ -390,6 +394,11 @@ export default function MatterDetail() {
                       </CardContent>
                   </Card>
               </div>
+            </TabsContent>
+
+            {/* BRIEFS TAB */}
+            <TabsContent value="briefs" className="h-full m-0 animate-in fade-in slide-in-from-bottom-2 duration-300">
+              <BriefGenerator matterId={matter.id} />
             </TabsContent>
             
             {/* AUDIT LOG TAB */}

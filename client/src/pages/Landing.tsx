@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, CheckCircle, Shield, Zap, FileText, Database, Scale, Clock, ChevronDown, Lock, Check, Upload, BrainCircuit, Volume2, VolumeX, Star, Quote, Mail } from "lucide-react";
+import { ArrowRight, CheckCircle, Shield, Zap, FileText, Database, Scale, Clock, ChevronDown, Lock, Check, Upload, BrainCircuit, Volume2, VolumeX, Star, Quote, Mail, Menu, X } from "lucide-react";
 import heroImage from "@assets/generated_images/abstract_legal_technology_digital_background_with_documents_and_nodes.png";
 import logoImage from "@/assets/casebrief-logo.png";
 import promoVideo from "@/assets/promo-video.mp4";
@@ -22,6 +22,7 @@ export default function Landing() {
   const [email, setEmail] = useState("");
   const [emailStatus, setEmailStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [emailMessage, setEmailMessage] = useState("");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
 
   const handleEmailSubmit = async (e: React.FormEvent) => {
@@ -82,11 +83,12 @@ export default function Landing() {
     <div className="min-h-screen bg-background text-foreground overflow-x-hidden font-sans selection:bg-primary/30 selection:text-primary-foreground">
       {/* Sticky Navigation */}
       <nav className="fixed top-0 w-full z-50 border-b border-white/5 bg-background/80 backdrop-blur-md supports-[backdrop-filter]:bg-background/60">
-        <div className="container mx-auto px-6 h-20 flex items-center justify-between">
+        <div className="container mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between">
           <div className="flex items-center gap-2 group cursor-pointer">
-            <img src={logoImage} alt="CaseBrief AI" className="h-14 object-contain" />
+            <img src={logoImage} alt="CaseBrief AI" className="h-10 sm:h-14 object-contain" />
           </div>
           
+          {/* Desktop Navigation */}
           <div className="hidden md:flex items-center gap-8 text-sm font-medium text-muted-foreground">
             <a href="#how-it-works" className="hover:text-primary transition-colors">How it Works</a>
             <a href="#features" className="hover:text-primary transition-colors">Features</a>
@@ -96,7 +98,8 @@ export default function Landing() {
             <a href="/reporter" className="text-amber-400 hover:text-amber-300 transition-colors">Court Reporters</a>
           </div>
           
-          <div className="flex items-center gap-4">
+          {/* Desktop CTA */}
+          <div className="hidden md:flex items-center gap-4">
             <Button variant="ghost" className="text-muted-foreground hover:text-white font-medium" onClick={() => window.location.href = "/api/login"}>
               Log In
             </Button>
@@ -104,7 +107,40 @@ export default function Landing() {
               Start Free Trial
             </Button>
           </div>
+
+          {/* Mobile Menu Button */}
+          <button 
+            className="md:hidden p-2 text-white/80 hover:text-white transition-colors"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            aria-label="Toggle menu"
+            data-testid="button-mobile-menu"
+          >
+            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          </button>
         </div>
+
+        {/* Mobile Menu Overlay */}
+        {mobileMenuOpen && (
+          <div className="md:hidden absolute top-full left-0 right-0 bg-background/95 backdrop-blur-lg border-b border-white/10 animate-slide-up-fade">
+            <div className="container mx-auto px-4 py-6 flex flex-col gap-4">
+              <a href="#how-it-works" className="text-white/80 hover:text-primary transition-colors py-2 border-b border-white/5" onClick={() => setMobileMenuOpen(false)}>How it Works</a>
+              <a href="#features" className="text-white/80 hover:text-primary transition-colors py-2 border-b border-white/5" onClick={() => setMobileMenuOpen(false)}>Features</a>
+              <a href="#security" className="text-white/80 hover:text-primary transition-colors py-2 border-b border-white/5" onClick={() => setMobileMenuOpen(false)}>Security</a>
+              <a href="#roi-calculator" className="text-white/80 hover:text-primary transition-colors py-2 border-b border-white/5" onClick={() => setMobileMenuOpen(false)}>ROI Calculator</a>
+              <a href="#pricing" className="text-white/80 hover:text-primary transition-colors py-2 border-b border-white/5" onClick={() => setMobileMenuOpen(false)}>Pricing</a>
+              <a href="/reporter" className="text-amber-400 hover:text-amber-300 transition-colors py-2 border-b border-white/5 font-medium" onClick={() => setMobileMenuOpen(false)}>Court Reporters</a>
+              
+              <div className="flex flex-col gap-3 pt-4">
+                <Button variant="outline" className="w-full border-white/20 text-white" onClick={() => window.location.href = "/api/login"}>
+                  Log In
+                </Button>
+                <Button className="w-full bg-primary text-primary-foreground font-bold" onClick={() => window.location.href = "/api/login"}>
+                  Start Free Trial
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
       </nav>
 
       {/* Hero Section */}

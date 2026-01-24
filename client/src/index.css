@@ -299,6 +299,28 @@
   box-shadow: 0 20px 40px rgba(0,0,0,0.4);
 }
 
+/* Mobile-optimized animated orbs */
+@media (max-width: 768px) {
+  .mobile-orb-sm {
+    width: 200px !important;
+    height: 200px !important;
+  }
+  .mobile-orb-md {
+    width: 300px !important;
+    height: 300px !important;
+  }
+  .mobile-orb-lg {
+    width: 400px !important;
+    height: 400px !important;
+  }
+  .mobile-hidden {
+    display: none !important;
+  }
+  .mobile-opacity-reduced {
+    opacity: 0.3 !important;
+  }
+}
+
 /* Grid pattern overlay */
 .grid-pattern {
   background-image: 

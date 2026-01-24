@@ -119,19 +119,19 @@ export default function Landing() {
             <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-primary/20 via-transparent to-blue-600/10 animate-gradient-shift" />
           </div>
           
-          {/* Large animated orbs */}
-          <div className="absolute -top-40 -right-40 w-[800px] h-[800px] bg-gradient-to-br from-primary/30 to-amber-500/10 rounded-full blur-[150px] animate-pulse-glow" />
-          <div className="absolute -bottom-60 -left-40 w-[600px] h-[600px] bg-gradient-to-tr from-blue-600/20 to-cyan-400/10 rounded-full blur-[150px] animate-pulse-glow" style={{ animationDelay: '2s' }} />
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] bg-primary/5 rounded-full blur-[100px] animate-pulse-glow" style={{ animationDelay: '4s' }} />
+          {/* Large animated orbs - responsive sizes */}
+          <div className="absolute -top-20 -right-20 md:-top-40 md:-right-40 w-[300px] h-[300px] md:w-[500px] md:h-[500px] lg:w-[800px] lg:h-[800px] bg-gradient-to-br from-primary/30 to-amber-500/10 rounded-full blur-[80px] md:blur-[120px] lg:blur-[150px] animate-pulse-glow" />
+          <div className="absolute -bottom-20 -left-20 md:-bottom-40 md:-left-40 w-[250px] h-[250px] md:w-[400px] md:h-[400px] lg:w-[600px] lg:h-[600px] bg-gradient-to-tr from-blue-600/20 to-cyan-400/10 rounded-full blur-[80px] md:blur-[120px] lg:blur-[150px] animate-pulse-glow" style={{ animationDelay: '2s' }} />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[150px] h-[150px] md:w-[250px] md:h-[250px] lg:w-[400px] lg:h-[400px] bg-primary/5 rounded-full blur-[60px] md:blur-[80px] lg:blur-[100px] animate-pulse-glow" style={{ animationDelay: '4s' }} />
           
           {/* Grid pattern overlay */}
-          <div className="absolute inset-0 grid-pattern opacity-30" />
+          <div className="absolute inset-0 grid-pattern opacity-20 md:opacity-30" />
           
-          {/* Floating decorative elements */}
-          <div className="absolute top-1/4 right-1/4 w-2 h-2 bg-primary rounded-full animate-float opacity-60" />
-          <div className="absolute top-1/3 right-1/3 w-1 h-1 bg-amber-300 rounded-full animate-float opacity-40" style={{ animationDelay: '1s' }} />
-          <div className="absolute bottom-1/3 left-1/4 w-1.5 h-1.5 bg-primary rounded-full animate-float opacity-50" style={{ animationDelay: '3s' }} />
-          <div className="absolute top-2/3 right-1/5 w-1 h-1 bg-blue-400 rounded-full animate-float opacity-30" style={{ animationDelay: '2s' }} />
+          {/* Floating decorative elements - hidden on mobile for cleaner look */}
+          <div className="hidden md:block absolute top-1/4 right-1/4 w-2 h-2 bg-primary rounded-full animate-float opacity-60" />
+          <div className="hidden md:block absolute top-1/3 right-1/3 w-1 h-1 bg-amber-300 rounded-full animate-float opacity-40" style={{ animationDelay: '1s' }} />
+          <div className="hidden md:block absolute bottom-1/3 left-1/4 w-1.5 h-1.5 bg-primary rounded-full animate-float opacity-50" style={{ animationDelay: '3s' }} />
+          <div className="hidden md:block absolute top-2/3 right-1/5 w-1 h-1 bg-blue-400 rounded-full animate-float opacity-30" style={{ animationDelay: '2s' }} />
         </div>
         
         <div className="container mx-auto px-6 relative z-10">
@@ -144,7 +144,7 @@ export default function Landing() {
             </div>
             
             {/* Main heading with shimmer effect */}
-            <h1 className="font-serif text-5xl md:text-7xl lg:text-[5.5rem] font-bold leading-[1.05] mb-8 tracking-tight animate-slide-up-fade" style={{ animationDelay: '0.1s' }}>
+            <h1 className="font-serif text-4xl sm:text-5xl md:text-7xl lg:text-[5.5rem] font-bold leading-[1.1] sm:leading-[1.05] mb-6 sm:mb-8 tracking-tight animate-slide-up-fade" style={{ animationDelay: '0.1s' }}>
               <span className="text-gradient-premium">Win the case in</span>
               <br />
               <span className="text-gradient-gold animate-text-shimmer bg-gradient-to-r from-primary via-yellow-200 via-amber-300 to-primary bg-300%">seconds</span>
@@ -152,51 +152,51 @@ export default function Landing() {
             </h1>
             
             {/* Subheadline */}
-            <p className="text-xl md:text-2xl text-white/70 max-w-3xl mx-auto mb-8 leading-relaxed animate-slide-up-fade font-light" style={{ animationDelay: '0.2s' }}>
+            <p className="text-lg sm:text-xl md:text-2xl text-white/70 max-w-3xl mx-auto mb-6 sm:mb-8 leading-relaxed animate-slide-up-fade font-light px-2" style={{ animationDelay: '0.2s' }}>
               Upload your case files and get <span className="text-white font-medium">citation-backed summaries</span>, <span className="text-white font-medium">automated timelines</span>, and <span className="text-white font-medium">evidence maps</span> instantly.
             </p>
             
             {/* Feature pills */}
-            <div className="flex flex-wrap justify-center gap-3 mb-12 animate-slide-up-fade" style={{ animationDelay: '0.3s' }}>
+            <div className="flex flex-wrap justify-center gap-2 sm:gap-3 mb-8 sm:mb-12 animate-slide-up-fade px-2" style={{ animationDelay: '0.3s' }}>
               {[
                 "Reduce paralegal hours",
                 "Prep for hearings faster", 
                 "Never lose track of a fact"
               ].map((feature, i) => (
-                <span key={i} className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 text-sm text-white/80 hover:bg-white/10 hover:border-primary/30 transition-all cursor-default">
-                  <CheckCircle className="w-4 h-4 text-primary" />
+                <span key={i} className="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-white/5 border border-white/10 text-xs sm:text-sm text-white/80 hover:bg-white/10 hover:border-primary/30 transition-all cursor-default">
+                  <CheckCircle className="w-3 h-3 sm:w-4 sm:h-4 text-primary" />
                   {feature}
                 </span>
               ))}
             </div>
             
             {/* CTA Buttons */}
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 animate-slide-up-fade" style={{ animationDelay: '0.4s' }}>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 animate-slide-up-fade px-4 sm:px-0" style={{ animationDelay: '0.4s' }}>
               <Button 
                 size="lg" 
-                className="h-16 px-12 text-lg bg-gradient-to-r from-primary to-amber-500 text-primary-foreground hover:from-primary/90 hover:to-amber-500/90 font-bold shadow-[0_0_50px_rgba(234,179,8,0.4)] hover:shadow-[0_0_80px_rgba(234,179,8,0.6)] transition-all duration-500 w-full sm:w-auto group relative overflow-hidden" 
+                className="h-14 sm:h-16 px-8 sm:px-12 text-base sm:text-lg bg-gradient-to-r from-primary to-amber-500 text-primary-foreground hover:from-primary/90 hover:to-amber-500/90 font-bold shadow-[0_0_30px_rgba(234,179,8,0.3)] sm:shadow-[0_0_50px_rgba(234,179,8,0.4)] hover:shadow-[0_0_60px_rgba(234,179,8,0.5)] transition-all duration-500 w-full sm:w-auto group relative overflow-hidden" 
                 onClick={() => window.location.href = "/api/login"} 
                 data-testid="button-hero-trial"
               >
                 <span className="relative z-10 flex items-center">
                   Start Free Trial 
-                  <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                  <ArrowRight className="ml-2 w-4 h-4 sm:w-5 sm:h-5 group-hover:translate-x-1 transition-transform" />
                 </span>
               </Button>
               <Button 
                 size="lg" 
                 variant="outline" 
-                className="h-16 px-12 text-lg border-white/20 bg-white/5 hover:bg-white/10 hover:border-white/40 font-semibold w-full sm:w-auto backdrop-blur-sm group" 
+                className="h-14 sm:h-16 px-8 sm:px-12 text-base sm:text-lg border-white/20 bg-white/5 hover:bg-white/10 hover:border-white/40 font-semibold w-full sm:w-auto backdrop-blur-sm group" 
                 onClick={() => document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' })} 
                 data-testid="button-hero-learn"
               >
                 See How It Works 
-                <ChevronDown className="ml-2 w-5 h-5 group-hover:translate-y-1 transition-transform" />
+                <ChevronDown className="ml-2 w-4 h-4 sm:w-5 sm:h-5 group-hover:translate-y-1 transition-transform" />
               </Button>
             </div>
             
             {/* Trust text */}
-            <p className="text-white/50 text-sm mt-8 animate-slide-up-fade" style={{ animationDelay: '0.5s' }}>
+            <p className="text-white/50 text-xs sm:text-sm mt-6 sm:mt-8 animate-slide-up-fade" style={{ animationDelay: '0.5s' }}>
               14-day free trial • No credit card required • Cancel anytime
             </p>
           </div>
@@ -358,11 +358,11 @@ export default function Landing() {
       </section>
 
       {/* Security Section */}
-      <section id="security" className="py-32 relative overflow-hidden">
-        {/* Background effects */}
+      <section id="security" className="py-16 md:py-32 relative overflow-hidden">
+        {/* Background effects - responsive */}
         <div className="absolute inset-0 bg-gradient-to-br from-green-950/30 via-background to-background" />
-        <div className="absolute right-0 top-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-green-500/10 rounded-full blur-[150px]" />
-        <div className="absolute left-0 bottom-0 w-[400px] h-[400px] bg-primary/10 rounded-full blur-[120px]" />
+        <div className="absolute right-0 top-1/2 -translate-y-1/2 w-[200px] h-[200px] md:w-[400px] md:h-[400px] lg:w-[600px] lg:h-[600px] bg-green-500/10 rounded-full blur-[80px] md:blur-[120px] lg:blur-[150px]" />
+        <div className="absolute left-0 bottom-0 w-[150px] h-[150px] md:w-[250px] md:h-[250px] lg:w-[400px] lg:h-[400px] bg-primary/10 rounded-full blur-[60px] md:blur-[100px] lg:blur-[120px]" />
         
         <div className="container mx-auto px-6 relative z-10">
           <div className="flex flex-col lg:flex-row items-center gap-16">
@@ -439,9 +439,9 @@ export default function Landing() {
       <ROICalculator />
 
       {/* Pricing */}
-      <section id="pricing" className="py-32 relative overflow-hidden">
+      <section id="pricing" className="py-16 md:py-32 relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-b from-background via-card/10 to-background" />
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-primary/5 rounded-full blur-[150px]" />
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[300px] h-[150px] md:w-[500px] md:h-[250px] lg:w-[800px] lg:h-[400px] bg-primary/5 rounded-full blur-[80px] md:blur-[120px] lg:blur-[150px]" />
         
         <div className="container mx-auto px-6 relative">
           <div className="text-center mb-16">
@@ -645,7 +645,7 @@ export default function Landing() {
       </section>
 
       {/* FAQ */}
-      <section className="py-32 relative overflow-hidden">
+      <section className="py-16 md:py-32 relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-b from-background to-card/20" />
         
         <div className="container mx-auto px-6 max-w-4xl relative">
@@ -687,10 +687,10 @@ export default function Landing() {
       </section>
 
       {/* Social Proof / Testimonials */}
-      <section className="py-32 relative overflow-hidden">
+      <section className="py-16 md:py-32 relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-b from-card/20 via-background to-background" />
-        <div className="absolute left-0 top-1/2 -translate-y-1/2 w-[400px] h-[400px] bg-primary/5 rounded-full blur-[150px]" />
-        <div className="absolute right-0 bottom-0 w-[300px] h-[300px] bg-blue-500/5 rounded-full blur-[100px]" />
+        <div className="absolute left-0 top-1/2 -translate-y-1/2 w-[150px] h-[150px] md:w-[250px] md:h-[250px] lg:w-[400px] lg:h-[400px] bg-primary/5 rounded-full blur-[60px] md:blur-[100px] lg:blur-[150px]" />
+        <div className="absolute right-0 bottom-0 w-[100px] h-[100px] md:w-[200px] md:h-[200px] lg:w-[300px] lg:h-[300px] bg-blue-500/5 rounded-full blur-[50px] md:blur-[80px] lg:blur-[100px]" />
         
         <div className="container mx-auto px-6 relative">
           <div className="text-center mb-16">

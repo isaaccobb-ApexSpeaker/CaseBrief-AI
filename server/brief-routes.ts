@@ -167,7 +167,7 @@ export function registerBriefRoutes(app: Express): void {
       const userPrompt = buildUserPrompt(briefType, caseContext, customInstructions);
 
       const stream = await openai.chat.completions.create({
-        model: "gpt-5",
+        model: "gpt-4o",
         messages: [
           { role: "system", content: systemPrompt },
           { role: "user", content: userPrompt },

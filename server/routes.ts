@@ -111,8 +111,9 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   app.post("/api/matters", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const data = insertMatterSchema.parse(req.body);
-      const matter = await storage.createMatter(data, userId);
+      const clientSchema = insertMatterSchema.omit({ organizationId: true, isOverLimit: true });
+      const data = clientSchema.parse(req.body);
+      const matter = await storage.createMatter(data as any, userId);
       res.json(matter);
     } catch (error) {
       console.error("Error creating matter:", error);
